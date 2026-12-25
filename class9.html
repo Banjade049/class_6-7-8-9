@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class 9 — HTML5 Interactive Forms (Ch 4, P7) Topic-by-Topic Explainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; color:#0F172A;
+      background: linear-gradient(#EAE5DA 1px, transparent 1px), linear-gradient(90deg, #EAE5DA 1px, transparent 1px), #FAF9F6;
+      background-size: 32px 32px; }
+    .card { background:#fff; border:2px solid #E2E8F0; border-radius:20px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800; }
+    .nav-item { cursor:pointer; transition:.15s; border:2px solid #E2E8F0; }
+    .nav-item.active { background:#0284C7; color:#fff; border-color:#075985; }
+    .code { background:#0F172A; color:#E2E8F0; font-family:ui-monospace,monospace; padding:12px 14px; border-radius:12px; font-size:13px; overflow-x:auto; white-space:pre; }
+    .opt-btn { width:100%; text-align:left; padding:11px 14px; border-radius:12px; border:2px solid #E2E8F0; background:#F8FAFC; font-weight:700; cursor:pointer; }
+    .opt-btn:hover { border-color:#0284C7; background:#F0F9FF; }
+    .opt-btn.ok { border-color:#059669; background:#D1FAE5; color:#065F46; }
+    .opt-btn.no { border-color:#E11D48; background:#FFE4E6; color:#9F1239; }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+<div class="max-w-6xl mx-auto mb-2"><a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-slate-300 text-slate-800 text-xs font-black no-underline hover:bg-slate-900 hover:text-white transition"><i class="fa-solid fa-house"></i> All Classes Hub</a></div>
+<div class="max-w-6xl mx-auto space-y-4">
+  <header class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-sky-50 via-white to-indigo-50">
+    <div>
+      <span class="pill bg-sky-100 text-sky-800"><i class="fa-brands fa-html5"></i> CLASS 9 • CH 4 • PERIOD 7</span>
+      <h1 class="text-xl sm:text-2xl font-black mt-1">HTML5 Interactive Forms (&lt;form&gt;)</h1>
+      <p class="text-sm text-slate-600">Har HTML form tag ko Romanized Nepali explanation + live code + real test!</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="text-xs font-black bg-amber-100 border-2 border-amber-300 text-amber-900 px-3 py-2 rounded-xl">Progress: <span id="prog">1/10</span></div>
+      <button onclick="toggleSfx()" id="sfxBtn" class="text-xs font-black bg-white border-2 border-slate-300 px-3 py-2 rounded-xl cursor-pointer">🔊 ON</button>
+    </div>
+  </header>
+
+  <div class="grid lg:grid-cols-12 gap-4">
+    <aside class="lg:col-span-4 card p-3 space-y-1.5 h-fit" id="sidebar"></aside>
+    <main class="lg:col-span-8 card p-5 sm:p-6 space-y-4">
+      <div id="topicContent"></div>
+      <div class="flex items-center justify-between pt-3 border-t-2 border-slate-100">
+        <button onclick="go(cur-1)" id="prevBtn" class="px-4 py-2 rounded-xl bg-slate-100 font-black text-sm cursor-pointer disabled:opacity-40"><i class="fa-solid fa-arrow-left mr-1"></i> Previous</button>
+        <span class="text-xs font-bold text-slate-500" id="stepTag"></span>
+        <button onclick="go(cur+1)" id="nextBtn" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-black text-sm cursor-pointer disabled:opacity-40">Next <i class="fa-solid fa-arrow-right ml-1"></i></button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+let sfx=true, ac=null, cur=0;
+const beep=(f=500,d=.07,t='sine')=>{if(!sfx)return;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}};
+const toggleSfx=()=>{sfx=!sfx;document.getElementById('sfxBtn').textContent=sfx?'🔊 ON':'🔇 OFF';};
+
+const topics = [
+  { badge:'TOPIC 1 • ANALOGY', color:'bg-sky-100 text-sky-800', title:'Why HTML Forms? (School Reception Form)',
+    html:`<p class="text-slate-700 leading-relaxed">School reception ma bharne <strong>paper admission form</strong> jastai, website ma user bata Naam, Gender, Class, Message lina <strong>HTML &lt;form&gt;</strong> use huncha!</p>
+    <div class="grid sm:grid-cols-2 gap-3 text-sm">
+      <div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-200"><strong>📄 Paper Form:</strong> Pen le box ma lekhera receptionist lai dinchaun.</div>
+      <div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200"><strong>🌐 HTML Form:</strong> Keyboard le type garera Submit button thiche pachi server ma jancha!</div>
+    </div>` },
+  { badge:'TOPIC 2 • CONTAINER', color:'bg-indigo-100 text-indigo-800', title:'The <form> Container: action & method',
+    html:`<p class="text-slate-700">Sabai inputs <code>&lt;form&gt;...&lt;/form&gt;</code> bhitra rakhnu parcha. <strong><code>method="post"</code></strong> le password/PIN URL ma dekhna didaina.</p>
+    <div class="code">&lt;form action="save.php" method="post"&gt;
+  ... sabai input tags yaha ...
+&lt;/form&gt;</div>
+    <div class="flex gap-2">
+      <button onclick="showM('GET')" class="px-3 py-2 rounded-xl bg-rose-100 border-2 border-rose-300 font-black text-xs cursor-pointer">Test GET (Insecure!)</button>
+      <button onclick="showM('POST')" class="px-3 py-2 rounded-xl bg-emerald-100 border-2 border-emerald-300 font-black text-xs cursor-pointer">Test POST (Safe!)</button>
+    </div>
+    <div id="mBox" class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200 font-mono text-xs">Button thichera URL bar preview hera!</div>` },
+  { badge:'TOPIC 3 • INPUTS', color:'bg-emerald-100 text-emerald-800', title:'Text vs Password Input',
+    html:`<p class="text-slate-700"><code>type="text"</code> le normal letter dekhaucha; <code>type="password"</code> le dots (••••) le lukaucha.</p>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div class="p-3 rounded-xl bg-white border-2 border-slate-200"><label class="text-xs font-bold">type="text"</label><input type="text" value="Aayush Sharma" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 text-sm"/></div>
+      <div class="p-3 rounded-xl bg-white border-2 border-slate-200"><label class="text-xs font-bold">type="password"</label><input id="pwBox" type="password" value="Nepal123" class="w-full mt-1 px-3 py-2 rounded-lg border border-slate-300 text-sm"/>
+      <button onclick="const p=document.getElementById('pwBox');p.type=p.type==='password'?'text':'password';beep()" class="text-[11px] font-bold text-sky-700 mt-1 cursor-pointer">👁 Show / Hide test gara</button></div>
+    </div>` },
+  { badge:'TOPIC 4 • SELECTION', color:'bg-violet-100 text-violet-800', title:'Radio Buttons vs Checkboxes',
+    html:`<p class="text-slate-700"><strong>Radio</strong> = euta matra choose (Gender). <strong>Checkbox</strong> = dherai choose (Hobbies). <strong>Important rule:</strong> Radio ma sabai ko <code>name</code> EXACT SAME hunu parcha!</p>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div class="p-3 rounded-xl bg-violet-50 border-2 border-violet-200">
+        <div class="font-black text-xs mb-2">RADIO (Pick ONE)</div>
+        <label class="mr-3 text-sm font-bold"><input type="radio" name="g1" checked/> Male</label>
+        <label class="text-sm font-bold"><input type="radio" name="g1"/> Female</label>
+        <div class="code mt-2 text-[11px]">&lt;input type="radio" name="g"&gt;</div>
+      </div>
+      <div class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-200">
+        <div class="font-black text-xs mb-2">CHECKBOX (Pick MANY)</div>
+        <label class="mr-3 text-sm font-bold"><input type="checkbox" checked/> Coding</label>
+        <label class="text-sm font-bold"><input type="checkbox" checked/> Music</label>
+        <div class="code mt-2 text-[11px]">&lt;input type="checkbox"&gt;</div>
+      </div>
+    </div>` },
+  { badge:'TOPIC 5 • CHECKPOINT 1', color:'bg-amber-100 text-amber-800', title:'❓ Checkpoint 1 (No Spoiler!)',
+    html:`<p class="font-bold text-slate-900">Gender ko sabai radio buttons ma EXACT SAME <code>name</code> attribute kina rakhnu parcha?</p>
+    <div class="space-y-2 mt-3" id="q1">
+      <button class="opt-btn" onclick="ans('q1',this,false,'Color/styling CSS bata huncha.')">A) Color change garna</button>
+      <button class="opt-btn" onclick="ans('q1',this,true,'B) Euta matra option select garna milos bhanera group garcha!')">B) Euta matra pick garna milos</button>
+      <button class="opt-btn" onclick="ans('q1',this,false,'Bold banauna &lt;b&gt; use huncha.')">C) Text bold banauna</button>
+      <button class="opt-btn" onclick="ans('q1',this,false,'Submit garna type=submit use huncha.')">D) Form submit garna</button>
+    </div><div id="q1-fb" class="mt-3 text-sm font-bold hidden"></div>` },
+  { badge:'TOPIC 6 • DROPDOWN', color:'bg-sky-100 text-sky-800', title:'Dropdown Menu (<select> & <option>)',
+    html:`<p class="text-slate-700">Dherai options bata euta chhanna space bachaucha! Click garera test gara:</p>
+    <select onchange="beep(560);document.getElementById('selOut').textContent='Selected: '+this.value" class="px-4 py-2 rounded-xl border-2 border-sky-300 font-bold text-sm bg-white">
+      <option>Grade 8</option><option selected>Grade 9</option><option>Grade 10</option>
+    </select>
+    <div id="selOut" class="text-xs font-bold text-sky-800">Selected: Grade 9</div>
+    <div class="code">&lt;select name="grade"&gt;
+  &lt;option&gt;Grade 8&lt;/option&gt;
+  &lt;option&gt;Grade 9&lt;/option&gt;
+  &lt;option&gt;Grade 10&lt;/option&gt;
+&lt;/select&gt;</div>` },
+  { badge:'TOPIC 7 • TEXTAREA', color:'bg-teal-100 text-teal-800', title:'Multi-Line Message Box (<textarea>)',
+    html:`<p class="text-slate-700">Feedback, address wa lamo comment lekhna <strong><code>&lt;textarea&gt;</code></strong> use huncha.</p>
+    <textarea rows="3" oninput="document.getElementById('chC').textContent=this.value.length" placeholder="Yaha 2–3 line message lekha..." class="w-full p-3 rounded-xl border-2 border-teal-300 text-sm"></textarea>
+    <div class="text-xs font-bold text-teal-800">Characters typed: <span id="chC">0</span></div>
+    <div class="code">&lt;textarea rows="4" cols="30"&gt;&lt;/textarea&gt;</div>` },
+  { badge:'TOPIC 8 • BUTTONS', color:'bg-pink-100 text-pink-800', title:'Submit & Reset Buttons',
+    html:`<div class="grid sm:grid-cols-2 gap-3">
+      <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200"><div class="font-black">type="submit"</div><p class="text-xs text-slate-600 mt-1">Sabai form data server ma pathaucha.</p></div>
+      <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-300"><div class="font-black">type="reset"</div><p class="text-xs text-slate-600 mt-1">Sabai typed fields empty/clear gardincha!</p></div>
+    </div>
+    <div class="code">&lt;input type="submit" value="Submit Application"&gt;
+&lt;input type="reset" value="Clear Form"&gt;</div>` },
+  { badge:'TOPIC 9 • CHECKPOINT 2', color:'bg-amber-100 text-amber-800', title:'❓ Checkpoint 2 (No Spoiler!)',
+    html:`<p class="font-bold text-slate-900">Inquiry form ma multi-line comments box banauna kun tag use huncha?</p>
+    <div class="space-y-2 mt-3" id="q2">
+      <button class="opt-btn" onclick="ans('q2',this,false,'Single line matra dincha.')">A) &lt;input text&gt;</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'Dropdown menu ho.')">B) &lt;select&gt;</button>
+      <button class="opt-btn" onclick="ans('q2',this,true,'C) &lt;textarea&gt;! Multi-line paragraph input ko lagi.')">C) &lt;textarea&gt;</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'Click button matra ho.')">D) &lt;button&gt;</button>
+    </div><div id="q2-fb" class="mt-3 text-sm font-bold hidden"></div>` },
+  { badge:'TOPIC 10 • SUMMARY', color:'bg-emerald-100 text-emerald-800', title:'🏆 Lab Task: Complete Admission Form Code',
+    html:`<p class="text-sm text-slate-700">Notepad ma save gara as <code>admission.html</code> ani Chrome ma khola:</p>
+    <div class="code text-xs">&lt;form action="#" method="post"&gt;
+  Name: &lt;input type="text" name="n"&gt;&lt;br&gt;&lt;br&gt;
+  Gender: &lt;input type="radio" name="g"&gt; Male
+          &lt;input type="radio" name="g"&gt; Female&lt;br&gt;&lt;br&gt;
+  Class: &lt;select&gt;&lt;option&gt;Grade 9&lt;/option&gt;&lt;option&gt;Grade 10&lt;/option&gt;&lt;/select&gt;&lt;br&gt;&lt;br&gt;
+  Message: &lt;textarea rows="3" cols="30"&gt;&lt;/textarea&gt;&lt;br&gt;&lt;br&gt;
+  &lt;input type="submit" value="Send"&gt;
+  &lt;input type="reset" value="Clear"&gt;
+&lt;/form&gt;</div>` }
+];
+
+function renderSidebar(){
+  document.getElementById('sidebar').innerHTML = topics.map((t,i)=>`
+    <button onclick="go(${i})" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-bold ${i===cur?'active':'bg-slate-50 text-slate-700'}">
+      <span class="opacity-70">${i+1}.</span> ${t.title.replace(/^[^\w]+ /,'')}
+    </button>`).join('');
+}
+function go(i){
+  if(i<0||i>=topics.length)return; cur=i; beep(480,.04,'triangle');
+  const t=topics[i];
+  document.getElementById('prog').textContent=`${i+1}/${topics.length}`;
+  document.getElementById('stepTag').textContent=`Topic ${i+1} of ${topics.length}`;
+  document.getElementById('prevBtn').disabled=i===0;
+  document.getElementById('nextBtn').disabled=i===topics.length-1;
+  document.getElementById('topicContent').innerHTML=`<span class="pill ${t.color}">${t.badge}</span><h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-2 mb-3">${t.title}</h2><div class="space-y-3">${t.html}</div>`;
+  renderSidebar();
+}
+function showM(m){
+  beep(m==='POST'?680:220,.1);
+  document.getElementById('mBox').textContent = m==='GET'
+    ? '⚠️ GET: https://school.edu.np/save.php?user=ram&pin=1234  (Password URL ma dekhincha!)'
+    : '✅ POST: https://school.edu.np/save.php  (Data hidden body ma safely jancha!)';
+}
+function ans(qid,btn,ok,msg){
+  document.querySelectorAll(`#${qid} .opt-btn`).forEach(b=>b.classList.remove('ok','no'));
+  btn.classList.add(ok?'ok':'no');
+  const fb=document.getElementById(qid+'-fb');
+  fb.className='mt-3 p-3 rounded-xl text-sm font-bold '+(ok?'bg-emerald-100 text-emerald-900':'bg-rose-100 text-rose-900');
+  fb.textContent=(ok?'✅ ':'❌ ')+msg;
+  beep(ok?720:180,.14,ok?'sine':'sawtooth');
+}
+go(0);
+</script>
+</body>
+</html>

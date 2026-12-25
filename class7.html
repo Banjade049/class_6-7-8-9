@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class 7 — Multimedia Tools & Software (Ch 13, P5) Interactive Explainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; color:#0F172A;
+      background: linear-gradient(#EAE5DA 1px, transparent 1px), linear-gradient(90deg, #EAE5DA 1px, transparent 1px), #FAF9F6;
+      background-size: 32px 32px; }
+    .card { background:#fff; border:2px solid #E2E8F0; border-radius:20px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800; }
+    .nav-item { cursor:pointer; transition:.15s; border:2px solid #E2E8F0; }
+    .nav-item.active { background:#0D9488; color:#fff; border-color:#115E59; }
+    .opt-btn { width:100%; text-align:left; padding:11px 14px; border-radius:12px; border:2px solid #E2E8F0; background:#F8FAFC; font-weight:700; cursor:pointer; }
+    .opt-btn:hover { border-color:#0D9488; background:#F0FDFA; }
+    .opt-btn.ok { border-color:#059669; background:#D1FAE5; color:#065F46; }
+    .opt-btn.no { border-color:#E11D48; background:#FFE4E6; color:#9F1239; }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+<div class="max-w-6xl mx-auto mb-2"><a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-slate-300 text-slate-800 text-xs font-black no-underline hover:bg-slate-900 hover:text-white transition"><i class="fa-solid fa-house"></i> All Classes Hub</a></div>
+<div class="max-w-6xl mx-auto space-y-4">
+  <header class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-teal-50 via-white to-amber-50">
+    <div>
+      <span class="pill bg-teal-100 text-teal-800"><i class="fa-solid fa-toolbox"></i> CLASS 7 • CH 13 • PERIOD 5</span>
+      <h1 class="text-xl sm:text-2xl font-black mt-1">Multimedia Tools & Software Ecosystem</h1>
+      <p class="text-sm text-slate-600">Sabai 10 topics Romanized Nepali ma — software, hardware, live waveform & interactive matcher!</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="text-xs font-black bg-amber-100 border-2 border-amber-300 text-amber-900 px-3 py-2 rounded-xl">Progress: <span id="prog">1/10</span></div>
+      <button onclick="toggleSfx()" id="sfxBtn" class="text-xs font-black bg-white border-2 border-slate-300 px-3 py-2 rounded-xl cursor-pointer">🔊 ON</button>
+    </div>
+  </header>
+
+  <div class="grid lg:grid-cols-12 gap-4">
+    <aside class="lg:col-span-4 card p-3 space-y-1.5 h-fit" id="sidebar"></aside>
+    <main class="lg:col-span-8 card p-5 sm:p-6 space-y-4">
+      <div id="topicContent"></div>
+      <div class="flex items-center justify-between pt-3 border-t-2 border-slate-100">
+        <button onclick="go(cur-1)" id="prevBtn" class="px-4 py-2 rounded-xl bg-slate-100 font-black text-sm cursor-pointer disabled:opacity-40"><i class="fa-solid fa-arrow-left mr-1"></i> Previous</button>
+        <span class="text-xs font-bold text-slate-500" id="stepTag"></span>
+        <button onclick="go(cur+1)" id="nextBtn" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-black text-sm cursor-pointer disabled:opacity-40">Next <i class="fa-solid fa-arrow-right ml-1"></i></button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+let sfx=true, ac=null, cur=0;
+const beep=(f=500,d=.07,t='sine')=>{if(!sfx)return;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}};
+const toggleSfx=()=>{sfx=!sfx;document.getElementById('sfxBtn').textContent=sfx?'🔊 ON':'🔇 OFF';};
+
+const topics = [
+  { badge:'TOPIC 1 • ANALOGY', color:'bg-teal-100 text-teal-800', title:'Multimedia Toolbox (Chef Analogy)',
+    html:`<p class="text-slate-700 leading-relaxed">Ek chef le tarkari katna <strong>chhakku (knife)</strong> use garcha, hathauda (hammer) hoina! Testai multimedia ma photo, audio, video, 3D ra slides ko lagi <strong>alag-alag software</strong> huncha.</p>
+    <div class="grid sm:grid-cols-5 gap-2 text-center text-xs font-black">
+      <div class="p-3 rounded-xl bg-pink-50 border-2 border-pink-200">🎨<br/>Graphics</div>
+      <div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200">🎧<br/>Audio</div>
+      <div class="p-3 rounded-xl bg-indigo-50 border-2 border-indigo-200">🎬<br/>Video</div>
+      <div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-200">🧊<br/>3D Model</div>
+      <div class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-200">📊<br/>Slides</div>
+    </div>` },
+  { badge:'TOPIC 2 • GRAPHICS', color:'bg-pink-100 text-pink-800', title:'Graphics Software (Photoshop, GIMP, CorelDRAW)',
+    html:`<p class="text-slate-700">Photo edit garna, poster, school banner ra logo design garna <strong>Graphics Software</strong> use huncha.</p>
+    <div class="grid sm:grid-cols-3 gap-2">
+      <div class="p-3 rounded-xl bg-blue-50 border-2 border-blue-200"><div class="font-black">Adobe Photoshop</div><p class="text-xs text-slate-600 mt-1">Pro photo editing (layers, retouching).</p></div>
+      <div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-200"><div class="font-black">GIMP</div><p class="text-xs text-slate-600 mt-1">Free & open-source Photoshop alternative!</p></div>
+      <div class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-200"><div class="font-black">CorelDRAW</div><p class="text-xs text-slate-600 mt-1">Vector logo ra print poster ko lagi.</p></div>
+    </div>
+    <div class="p-3 rounded-xl bg-white border-2 border-pink-200">
+      <div class="text-xs font-black mb-2">Interactive Layer Toggle (Photoshop/GIMP jastai!):</div>
+      <div class="flex gap-2 mb-2 flex-wrap">
+        <button onclick="togLayer('lBg')" class="px-2.5 py-1 rounded-lg bg-slate-100 border font-bold text-xs cursor-pointer">Toggle Background</button>
+        <button onclick="togLayer('lShape')" class="px-2.5 py-1 rounded-lg bg-slate-100 border font-bold text-xs cursor-pointer">Toggle Logo</button>
+        <button onclick="togLayer('lText')" class="px-2.5 py-1 rounded-lg bg-slate-100 border font-bold text-xs cursor-pointer">Toggle Text</button>
+      </div>
+      <div class="relative h-28 rounded-xl border-2 border-dashed border-slate-300 overflow-hidden">
+        <div id="lBg" class="absolute inset-0 bg-gradient-to-r from-sky-200 to-indigo-200"></div>
+        <div id="lShape" class="absolute left-6 top-6 w-16 h-16 rounded-2xl bg-amber-400 border-4 border-white shadow"></div>
+        <div id="lText" class="absolute left-28 top-10 text-xl font-black text-slate-900">SCHOOL POSTER</div>
+      </div>
+    </div>` },
+  { badge:'TOPIC 3 • AUDIO', color:'bg-sky-100 text-sky-800', title:'Audio Editing Tools (Audacity, Audition, Pro Tools)',
+    html:`<p class="text-slate-700">Voice record garna, background noise hatauna ra songs cut/mix garna <strong>Audio Editing Software</strong> use huncha.</p>
+    <div class="flex flex-wrap gap-2 text-xs font-black">
+      <span class="px-3 py-1.5 rounded-lg bg-sky-100 border border-sky-300">Audacity (Free!)</span>
+      <span class="px-3 py-1.5 rounded-lg bg-indigo-100 border border-indigo-300">Adobe Audition</span>
+      <span class="px-3 py-1.5 rounded-lg bg-violet-100 border border-violet-300">Pro Tools</span>
+    </div>
+    <canvas id="wCan" width="520" height="120" class="w-full rounded-2xl bg-slate-900 border-2 border-sky-300"></canvas>
+    <div class="grid grid-cols-2 gap-3">
+      <label class="text-xs font-bold">Volume: <span id="gV">65</span>%<input id="gS" type="range" min="10" max="100" value="65" class="w-full accent-sky-600" oninput="drawW()"/></label>
+      <label class="text-xs font-bold">Noise: <span id="nV">20</span>%<input id="nS" type="range" min="0" max="80" value="20" class="w-full accent-rose-600" oninput="drawW()"/></label>
+    </div>` },
+  { badge:'TOPIC 4 • VIDEO', color:'bg-indigo-100 text-indigo-800', title:'Video Editing Tools (Premiere Pro, Final Cut Pro)',
+    html:`<p class="text-slate-700">Dherai video clips jodna, titles/subtitles halna ra sound sync garna <strong>Video Editor</strong> use huncha.</p>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div class="p-3 rounded-xl bg-indigo-50 border-2 border-indigo-200"><div class="font-black">Adobe Premiere Pro</div><p class="text-xs text-slate-600 mt-1">Windows/Mac ma YouTube & movie editing standard.</p></div>
+      <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-300"><div class="font-black">Final Cut Pro</div><p class="text-xs text-slate-600 mt-1">Apple Mac ko fast professional video editor.</p></div>
+    </div>
+    <div class="p-3 rounded-xl bg-slate-900 text-white space-y-2">
+      <div class="text-xs font-bold text-slate-400">TIMELINE TRACK MOCKUP</div>
+      <div class="flex gap-1.5 text-[11px] font-black">
+        <div class="bg-sky-500 px-3 py-2 rounded-lg flex-1 text-center">Clip 1: Intro</div>
+        <div class="bg-indigo-500 px-3 py-2 rounded-lg flex-1 text-center">Clip 2: Sports</div>
+        <div class="bg-purple-500 px-3 py-2 rounded-lg w-24 text-center">Credits</div>
+      </div>
+      <div class="bg-emerald-500/80 px-3 py-1.5 rounded-lg text-[11px] font-black">🎵 Background Music Track (00:00 → 02:30)</div>
+    </div>` },
+  { badge:'TOPIC 5 • CHECKPOINT 1', color:'bg-amber-100 text-amber-800', title:'❓ Mystery Match 1 (No Spoiler!)',
+    html:`<p class="font-bold text-slate-900">3D animated character model banauna tala madhye kun software best huncha?</p>
+    <div class="space-y-2 mt-3" id="q1">
+      <button class="opt-btn" onclick="ans('q1',this,false,'Audacity audio editor ho.')">A) Audacity</button>
+      <button class="opt-btn" onclick="ans('q1',this,true,'B) Blender! 3D modeling & animation ko lagi free powerhouse (Maya & Cinema 4D pani).')">B) Blender</button>
+      <button class="opt-btn" onclick="ans('q1',this,false,'MS Word text document ko lagi ho.')">C) MS Word</button>
+      <button class="opt-btn" onclick="ans('q1',this,false,'MS Excel spreadsheet/calculation ko lagi ho.')">D) MS Excel</button>
+    </div><div id="q1-fb" class="mt-3 text-sm font-bold hidden"></div>` },
+  { badge:'TOPIC 6 • 3D & SLIDES', color:'bg-violet-100 text-violet-800', title:'3D Modeling & Presentation Tools',
+    html:`<div class="grid sm:grid-cols-2 gap-3">
+      <div class="p-4 rounded-2xl bg-violet-50 border-2 border-violet-200">
+        <div class="font-black text-violet-900">🧊 3D Animation Tools</div>
+        <ul class="text-sm text-slate-700 mt-2 space-y-1 list-disc pl-5">
+          <li><strong>Blender</strong> (Free & Open Source!)</li>
+          <li><strong>Autodesk Maya</strong> (Movies/Games)</li>
+          <li><strong>Cinema 4D</strong> (Motion Graphics)</li>
+        </ul>
+      </div>
+      <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+        <div class="font-black text-emerald-900">📊 Presentation & Authoring</div>
+        <ul class="text-sm text-slate-700 mt-2 space-y-1 list-disc pl-5">
+          <li><strong>MS PowerPoint</strong> (Classroom slides)</li>
+          <li><strong>Google Slides</strong> (Online teamwork)</li>
+          <li><strong>Prezi & Camtasia</strong> (Zoom slides & screen record)</li>
+        </ul>
+      </div>
+    </div>` },
+  { badge:'TOPIC 7 • HARDWARE', color:'bg-amber-100 text-amber-800', title:'Hardware Tools (Input vs Output)',
+    html:`<p class="text-slate-700">Software matra kafi hunna — media record ra show garna <strong>hardware devices</strong> chahincha. Click garera Input/Output hera:</p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button onclick="hw('📷 Digital Camera → INPUT device (video & photo capture garcha).')" class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200 font-black text-xs cursor-pointer">📷 Camera</button>
+      <button onclick="hw('🎤 Microphone → INPUT device (voice record garcha).')" class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200 font-black text-xs cursor-pointer">🎤 Mic</button>
+      <button onclick="hw('🔊 Speakers → OUTPUT device (sound sunaucha).')" class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-200 font-black text-xs cursor-pointer">🔊 Speakers</button>
+      <button onclick="hw('📽️ Projector → OUTPUT device (slides thulo screen ma dekhaucha).')" class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-200 font-black text-xs cursor-pointer">📽️ Projector</button>
+    </div>
+    <div id="hwOut" class="p-3 rounded-xl bg-white border-2 border-slate-200 text-sm font-bold text-slate-800">Device click garera role check gara!</div>` },
+  { badge:'TOPIC 8 • CHECKPOINT 2', color:'bg-amber-100 text-amber-800', title:'❓ Tool Detective 2 (No Spoiler!)',
+    html:`<p class="font-bold text-slate-900">School podcast ko background noise hatauna kun software use garne?</p>
+    <div class="space-y-2 mt-3" id="q2">
+      <button class="opt-btn" onclick="ans('q2',this,false,'GIMP image editor ho.')">A) GIMP</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'CorelDRAW vector graphics tool ho.')">B) CorelDRAW</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'PowerPoint slides ko lagi ho.')">C) PowerPoint</button>
+      <button class="opt-btn" onclick="ans('q2',this,true,'D) Audacity! Dedicated audio editing & noise removal tool.')">D) Audacity</button>
+    </div><div id="q2-fb" class="mt-3 text-sm font-bold hidden"></div>` },
+  { badge:'TOPIC 9 • LAB TASK', color:'bg-teal-100 text-teal-800', title:'Lab: Build Your 5-Row Toolbox Table in PPT',
+    html:`<p class="text-slate-700">Computer lab ma Slide 5 banauda yo <strong>exact table</strong> banau:</p>
+    <div class="overflow-x-auto"><table class="w-full text-sm border-collapse bg-white rounded-xl overflow-hidden border-2 border-teal-200">
+      <thead class="bg-teal-600 text-white"><tr><th class="p-2 text-left">Media Type</th><th class="p-2 text-left">Software Examples</th></tr></thead>
+      <tbody>
+        <tr class="border-b"><td class="p-2 font-bold">Graphics</td><td class="p-2">Photoshop, GIMP, CorelDRAW</td></tr>
+        <tr class="border-b bg-slate-50"><td class="p-2 font-bold">Audio</td><td class="p-2">Audacity, Adobe Audition</td></tr>
+        <tr class="border-b"><td class="p-2 font-bold">Video</td><td class="p-2">Premiere Pro, Final Cut Pro</td></tr>
+        <tr class="border-b bg-slate-50"><td class="p-2 font-bold">3D Animation</td><td class="p-2">Blender, Autodesk Maya</td></tr>
+        <tr><td class="p-2 font-bold">Presentation</td><td class="p-2">PowerPoint, Google Slides</td></tr>
+      </tbody>
+    </table></div>` },
+  { badge:'TOPIC 10 • SUMMARY', color:'bg-emerald-100 text-emerald-800', title:'🏆 Grade 7 Multimedia Builder Summary',
+    html:`<div class="p-5 rounded-2xl bg-gradient-to-br from-teal-50 to-amber-50 border-2 border-teal-300 text-center">
+      <div class="text-4xl">🛠️</div>
+      <div class="text-xl font-black mt-1">Grade 7 Multimedia Builder!</div>
+      <p class="text-sm text-slate-700 mt-1">Right task = Right tool! Sabai 5 software + Input/Output hardware clear bhayo!</p>
+    </div>` }
+];
+
+function renderSidebar(){
+  document.getElementById('sidebar').innerHTML = topics.map((t,i)=>`
+    <button onclick="go(${i})" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-bold ${i===cur?'active':'bg-slate-50 text-slate-700'}">
+      <span class="opacity-70">${i+1}.</span> ${t.title.replace(/^[^\w]+ /,'')}
+    </button>`).join('');
+}
+function go(i){
+  if(i<0||i>=topics.length)return; cur=i; beep(480,.04,'triangle');
+  const t=topics[i];
+  document.getElementById('prog').textContent=`${i+1}/${topics.length}`;
+  document.getElementById('stepTag').textContent=`Topic ${i+1} of ${topics.length}`;
+  document.getElementById('prevBtn').disabled=i===0;
+  document.getElementById('nextBtn').disabled=i===topics.length-1;
+  document.getElementById('topicContent').innerHTML=`<span class="pill ${t.color}">${t.badge}</span><h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-2 mb-3">${t.title}</h2><div class="space-y-3">${t.html}</div>`;
+  renderSidebar();
+  if(i===2) drawW();
+}
+function togLayer(id){beep(580);const el=document.getElementById(id);el.style.display=el.style.display==='none'?'block':'none';}
+function drawW(){
+  const c=document.getElementById('wCan'); if(!c)return;
+  const ctx=c.getContext('2d'), g=document.getElementById('gS').value, n=document.getElementById('nS').value;
+  document.getElementById('gV').textContent=g; document.getElementById('nV').textContent=n;
+  ctx.clearRect(0,0,c.width,c.height); ctx.strokeStyle=n>40?'#FB7185':'#34D399'; ctx.lineWidth=2.5; ctx.beginPath();
+  for(let x=0;x<c.width;x++){ const y=60+Math.sin(x*0.06)*(g*0.42)+(Math.random()-0.5)*n*0.8; x===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
+  ctx.stroke();
+}
+function hw(txt){beep(520);document.getElementById('hwOut').textContent=txt;}
+function ans(qid,btn,ok,msg){
+  document.querySelectorAll(`#${qid} .opt-btn`).forEach(b=>b.classList.remove('ok','no'));
+  btn.classList.add(ok?'ok':'no');
+  const fb=document.getElementById(qid+'-fb');
+  fb.className='mt-3 p-3 rounded-xl text-sm font-bold '+(ok?'bg-emerald-100 text-emerald-900':'bg-rose-100 text-rose-900');
+  fb.textContent=(ok?'✅ ':'❌ ')+msg;
+  beep(ok?720:180,.14,ok?'sine':'sawtooth');
+}
+go(0);
+</script>
+</body>
+</html>

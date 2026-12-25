@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class 10 — Python Modules (math, random) & SEE Drills Explainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; color:#0F172A;
+      background: linear-gradient(#EAE5DA 1px, transparent 1px), linear-gradient(90deg, #EAE5DA 1px, transparent 1px), #FAF9F6;
+      background-size: 32px 32px; }
+    .card { background:#fff; border:2px solid #E2E8F0; border-radius:20px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800; }
+    .nav-item { cursor:pointer; transition:.15s; border:2px solid #E2E8F0; }
+    .nav-item.active { background:#4338CA; color:#fff; border-color:#312E81; }
+    .code { background:#0F172A; color:#E2E8F0; font-family:ui-monospace,monospace; padding:12px 14px; border-radius:12px; font-size:13px; overflow-x:auto; white-space:pre; }
+    .opt-btn { width:100%; text-align:left; padding:11px 14px; border-radius:12px; border:2px solid #E2E8F0; background:#F8FAFC; font-weight:700; cursor:pointer; }
+    .opt-btn:hover { border-color:#4338CA; background:#EEF2FF; }
+    .opt-btn.ok { border-color:#059669; background:#D1FAE5; color:#065F46; }
+    .opt-btn.no { border-color:#E11D48; background:#FFE4E6; color:#9F1239; }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+<div class="max-w-6xl mx-auto mb-2"><a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-slate-300 text-slate-800 text-xs font-black no-underline hover:bg-slate-900 hover:text-white transition"><i class="fa-solid fa-house"></i> All Classes Hub</a></div>
+<div class="max-w-6xl mx-auto space-y-4">
+  <header class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-indigo-50 via-white to-emerald-50">
+    <div>
+      <span class="pill bg-indigo-100 text-indigo-800"><i class="fa-brands fa-python"></i> CLASS 10 • CH 4 • PERIOD 7</span>
+      <h1 class="text-xl sm:text-2xl font-black mt-1">Python Modules (math, random) & SEE Exam Drills</h1>
+      <p class="text-sm text-slate-600">Sabai 10 topics Romanized Nepali ma — dry-run trace, live calculators & bug fixer!</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="text-xs font-black bg-amber-100 border-2 border-amber-300 text-amber-900 px-3 py-2 rounded-xl">Progress: <span id="prog">1/10</span></div>
+      <button onclick="toggleSfx()" id="sfxBtn" class="text-xs font-black bg-white border-2 border-slate-300 px-3 py-2 rounded-xl cursor-pointer">🔊 ON</button>
+    </div>
+  </header>
+
+  <div class="grid lg:grid-cols-12 gap-4">
+    <aside class="lg:col-span-4 card p-3 space-y-1.5 h-fit" id="sidebar"></aside>
+    <main class="lg:col-span-8 card p-5 sm:p-6 space-y-4">
+      <div id="topicContent"></div>
+      <div class="flex items-center justify-between pt-3 border-t-2 border-slate-100">
+        <button onclick="go(cur-1)" id="prevBtn" class="px-4 py-2 rounded-xl bg-slate-100 font-black text-sm cursor-pointer disabled:opacity-40"><i class="fa-solid fa-arrow-left mr-1"></i> Previous</button>
+        <span class="text-xs font-bold text-slate-500" id="stepTag"></span>
+        <button onclick="go(cur+1)" id="nextBtn" class="px-4 py-2 rounded-xl bg-indigo-700 text-white font-black text-sm cursor-pointer disabled:opacity-40">Next <i class="fa-solid fa-arrow-right ml-1"></i></button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+let sfx=true, ac=null, cur=0, pyBug=true;
+const beep=(f=500,d=.07,t='sine')=>{if(!sfx)return;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}};
+const toggleSfx=()=>{sfx=!sfx;document.getElementById('sfxBtn').textContent=sfx?'🔊 ON':'🔇 OFF';};
+
+const topics = [
+  { badge:'TOPIC 1 • ANALOGY', color:'bg-indigo-100 text-indigo-800', title:'What Are Python Modules? (Toolbox Analogy)',
+    html:`<p class="text-slate-700 leading-relaxed">Hami le hathauda (hammer) aafai banaudainau — toolbox bata jhikchhaun! Testai Python ma ready-made code ko toolbox lai <strong>Module</strong> bhancha. <code>import</code> le tyo toolbox kholcha.</p>
+    <div class="code">import math      # Math formula toolbox
+import random    # Dice / random picker toolbox</div>` },
+  { badge:'TOPIC 2 • MATH MODULE', color:'bg-sky-100 text-sky-800', title:'The math Module (Live Number-Line)',
+    html:`<p class="text-slate-700">Slider ghumau — <strong><code>ceil()</code></strong> sadhai mathi round garcha, <strong><code>floor()</code></strong> sadhai tala!</p>
+    <input id="mx" type="range" min="1.0" max="9.9" step="0.1" value="4.2" class="w-full accent-indigo-600" oninput="updMath(this.value)"/>
+    <div class="text-center font-black text-indigo-700">x = <span id="xLbl">4.2</span></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+      <div class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-200"><div class="text-[11px] font-bold">math.ceil(x)</div><div id="cO" class="text-xl font-black text-emerald-700">5</div></div>
+      <div class="p-3 rounded-xl bg-rose-50 border-2 border-rose-200"><div class="text-[11px] font-bold">math.floor(x)</div><div id="fO" class="text-xl font-black text-rose-700">4</div></div>
+      <div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200"><div class="text-[11px] font-bold">math.sqrt(x)</div><div id="sO" class="text-xl font-black text-sky-700">2.05</div></div>
+      <div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-200"><div class="text-[11px] font-bold">math.pow(x,2)</div><div id="pO" class="text-xl font-black text-amber-700">17.64</div></div>
+    </div>` },
+  { badge:'TOPIC 3 • RANDOM MODULE', color:'bg-teal-100 text-teal-800', title:'The random Module (Dice & Spinner)',
+    html:`<p class="text-slate-700"><code>randint(1, 100)</code> le random integer dincha; <code>choice(list)</code> le list bata euta item pick garcha.</p>
+    <div class="flex flex-wrap gap-2">
+      <button onclick="rInt()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-black text-xs cursor-pointer">🎲 random.randint(1, 100)</button>
+      <button onclick="rCho()" class="px-4 py-2 rounded-xl bg-teal-600 text-white font-black text-xs cursor-pointer">🎯 random.choice(students)</button>
+    </div>
+    <div id="rBox" class="code text-emerald-300"># Click garera live output hera!</div>` },
+  { badge:'TOPIC 4 • SEE CHECK 1', color:'bg-amber-100 text-amber-800', title:'❓ SEE Output Check 1 (No Spoiler!)',
+    html:`<p class="font-bold text-slate-900">What is the output of <code>math.ceil(4.2) + math.floor(4.9)</code>?</p>
+    <div class="space-y-2 mt-3" id="q1">
+      <button class="opt-btn" onclick="ans('q1',this,false,'ceil(4.2) = 5 huncha, 4 hoina.')">A) 8</button>
+      <button class="opt-btn" onclick="ans('q1',this,false,'ceil/floor le integer return garcha.')">B) 9.1</button>
+      <button class="opt-btn" onclick="ans('q1',this,true,'C) 9! math.ceil(4.2)=5 ra math.floor(4.9)=4 → 5+4=9.')">C) 9</button>
+      <button class="opt-btn" onclick="ans('q1',this,false,'floor(4.9) = 4 huncha, 5 hoina.')">D) 10</button>
+    </div><div id="q1-fb" class="mt-3 text-sm font-bold hidden"></div>` },
+  { badge:'TOPIC 5 • SEE DRILL 1', color:'bg-violet-100 text-violet-800', title:'SEE 4-Mark: Compound Interest Function',
+    html:`<div class="code">import math
+def ci(p, r, t):
+    return p * (math.pow(1 + r/100, t) - 1)</div>
+    <div class="grid sm:grid-cols-3 gap-2">
+      <label class="text-xs font-bold">Principal (P): <span id="ciP">1000</span><input type="range" min="500" max="10000" step="500" value="1000" class="w-full" oninput="updCI()" id="sP"/></label>
+      <label class="text-xs font-bold">Rate (R%): <span id="ciR">10</span>%<input type="range" min="1" max="20" value="10" class="w-full" oninput="updCI()" id="sR"/></label>
+      <label class="text-xs font-bold">Time (T yrs): <span id="ciT">2</span><input type="range" min="1" max="10" value="2" class="w-full" oninput="updCI()" id="sT"/></label>
+    </div>
+    <div id="ciOut" class="p-3 rounded-xl bg-violet-50 border-2 border-violet-200 font-black text-violet-900 text-sm">Compound Interest = Rs. 210.00</div>` },
+  { badge:'TOPIC 6 • SEE DRILL 2', color:'bg-sky-100 text-sky-800', title:'SEE 4-Mark: Writing record.txt in Loop',
+    html:`<p class="text-slate-700">User le <strong>'N'</strong> press nagare samma Name ra Marks <code>record.txt</code> ma append garne SEE favorite pattern:</p>
+    <div class="code">with open("record.txt", "a") as f:
+    while True:
+        name = input("Name: ")
+        marks = input("Marks: ")
+        f.write(f"{name},{marks}\\n")
+        if input("Add more? (Y/N): ").upper() == "N":
+            break</div>
+    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">Golden Rule: <code>'a'</code> = Add (old data safe) | <code>'w'</code> = Wipe (old data delete)!</div>` },
+  { badge:'TOPIC 7 • SEE DRILL 3', color:'bg-emerald-100 text-emerald-800', title:'Reading scores.txt: strip().split(",")',
+    html:`<p class="text-slate-700"><code>line.strip()</code> le trailing <code>\n</code> hataucha, ani <code>.split(",")</code> le CSV lai list banaucha:</p>
+    <div class="code">"Aayush,85\\n".strip()           → "Aayush,85"
+"Aayush,85".split(",")         → ["Aayush", "85"]
+data[0] = "Aayush"  |  data[1] = "85"  (⚠️ STRING!)</div>` },
+  { badge:'TOPIC 8 • BUG HUNTER', color:'bg-rose-100 text-rose-800', title:'Why marks >= 80 Crashes! (Interactive Toggle)',
+    html:`<p class="text-slate-700">Toggle button thichera <strong>BUGGY</strong> vs <strong>FIXED</strong> output live hera:</p>
+    <button id="bugBtn" onclick="togBug()" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-black text-xs cursor-pointer">Mode: BUGGY (no int)</button>
+    <div id="bugOut" class="code text-rose-300"></div>` },
+  { badge:'TOPIC 9 • CHECKPOINT 2', color:'bg-amber-100 text-amber-800', title:'❓ Bug Hunter Quiz 2 (No Spoiler!)',
+    html:`<p class="font-bold text-slate-900"><code>data = line.strip().split(",")</code> pachi <code>data[1] >= 80</code> kina fail huncha?</p>
+    <div class="space-y-2 mt-3" id="q2">
+      <button class="opt-btn" onclick="ans('q2',this,true,'A) split() le string return garcha! int(data[1]) >= 80 garnu parcha.')">A) data[1] string ho, int() chahincha</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'import math yaha chahidaina.')">B) Missing import math</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'Path thik huda pani yo TypeError auncha.')">C) Wrong filename</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'Read mode thik cha.')">D) Append mode use gareko</button>
+    </div><div id="q2-fb" class="mt-3 text-sm font-bold hidden"></div>` },
+  { badge:'TOPIC 10 • SUMMARY', color:'bg-emerald-100 text-emerald-800', title:'🏆 Full Solution: display_distinction()',
+    html:`<p class="text-sm text-slate-700">SEE Exam ma exact yo 8-line answer lekhda full 4 marks!</p>
+    <div class="code">def display_distinction():
+    count = 0
+    with open("scores.txt", "r") as f:
+        for line in f:
+            name, marks = line.strip().split(",")
+            if int(marks) >= 80:
+                print(name, "-", marks)
+                count += 1
+    print("Total Distinction:", count)</div>` }
+];
+
+function renderSidebar(){
+  document.getElementById('sidebar').innerHTML = topics.map((t,i)=>`
+    <button onclick="go(${i})" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-bold ${i===cur?'active':'bg-slate-50 text-slate-700'}">
+      <span class="opacity-70">${i+1}.</span> ${t.title.replace(/^[^\w]+ /,'')}
+    </button>`).join('');
+}
+function go(i){
+  if(i<0||i>=topics.length)return; cur=i; beep(480,.04,'triangle');
+  const t=topics[i];
+  document.getElementById('prog').textContent=`${i+1}/${topics.length}`;
+  document.getElementById('stepTag').textContent=`Topic ${i+1} of ${topics.length}`;
+  document.getElementById('prevBtn').disabled=i===0;
+  document.getElementById('nextBtn').disabled=i===topics.length-1;
+  document.getElementById('topicContent').innerHTML=`<span class="pill ${t.color}">${t.badge}</span><h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-2 mb-3">${t.title}</h2><div class="space-y-3">${t.html}</div>`;
+  renderSidebar();
+  if(i===1) updMath(document.getElementById('mx').value);
+  if(i===4) updCI();
+  if(i===7) renderBug();
+}
+function updMath(v){
+  const x=parseFloat(v);
+  document.getElementById('xLbl').textContent=x.toFixed(1);
+  document.getElementById('cO').textContent=Math.ceil(x);
+  document.getElementById('fO').textContent=Math.floor(x);
+  document.getElementById('sO').textContent=Math.sqrt(x).toFixed(2);
+  document.getElementById('pO').textContent=Math.pow(x,2).toFixed(2);
+}
+function rInt(){beep(660);document.getElementById('rBox').textContent=`>>> random.randint(1, 100)\n${Math.floor(Math.random()*100)+1}`;}
+function rCho(){beep(720);const s=['Aayush','Bipana','Sita','Ram','Kriti'];document.getElementById('rBox').textContent=`>>> random.choice(students)\n'${s[Math.floor(Math.random()*s.length)]}'`;}
+function updCI(){
+  const p=+document.getElementById('sP').value, r=+document.getElementById('sR').value, t=+document.getElementById('sT').value;
+  document.getElementById('ciP').textContent=p; document.getElementById('ciR').textContent=r; document.getElementById('ciT').textContent=t;
+  const ci = p*(Math.pow(1+r/100,t)-1);
+  document.getElementById('ciOut').textContent=`Compound Interest = Rs. ${ci.toFixed(2)}`;
+}
+function togBug(){pyBug=!pyBug;beep(pyBug?200:700);renderBug();}
+function renderBug(){
+  const btn=document.getElementById('bugBtn'), out=document.getElementById('bugOut');
+  if(!btn)return;
+  if(pyBug){
+    btn.textContent='Mode: BUGGY (no int)'; btn.className='px-4 py-2 rounded-xl bg-rose-600 text-white font-black text-xs cursor-pointer';
+    out.style.color='#FDA4AF';
+    out.textContent=`TypeError: '>=' not supported between instances of 'str' and 'int'\n\n# Fix: int(data[1]) >= 80 gara!`;
+  } else {
+    btn.textContent='Mode: FIXED (with int)'; btn.className='px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs cursor-pointer';
+    out.style.color='#6EE7B7';
+    out.textContent=`Aayush - 85\nSita - 91\nTotal Distinction: 2`;
+  }
+}
+function ans(qid,btn,ok,msg){
+  document.querySelectorAll(`#${qid} .opt-btn`).forEach(b=>b.classList.remove('ok','no'));
+  btn.classList.add(ok?'ok':'no');
+  const fb=document.getElementById(qid+'-fb');
+  fb.className='mt-3 p-3 rounded-xl text-sm font-bold '+(ok?'bg-emerald-100 text-emerald-900':'bg-rose-100 text-rose-900');
+  fb.textContent=(ok?'✅ ':'❌ ')+msg;
+  beep(ok?720:180,.14,ok?'sine':'sawtooth');
+}
+go(0);
+</script>
+</body>
+</html>

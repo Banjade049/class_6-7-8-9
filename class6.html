@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class 6 — Animation (Ch 11, P4) Interactive Topic-by-Topic Explainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; color:#0F172A;
+      background: linear-gradient(#EAE5DA 1px, transparent 1px), linear-gradient(90deg, #EAE5DA 1px, transparent 1px), #FAF9F6;
+      background-size: 32px 32px; }
+    .card { background:#fff; border:2px solid #E2E8F0; border-radius:20px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800; }
+    .nav-item { cursor:pointer; transition:.15s; border:2px solid #E2E8F0; }
+    .nav-item.active { background:#4F46E5; color:#fff; border-color:#312E81; }
+    .opt-btn { width:100%; text-align:left; padding:11px 14px; border-radius:12px; border:2px solid #E2E8F0; background:#F8FAFC; font-weight:700; cursor:pointer; transition:.15s; }
+    .opt-btn:hover { border-color:#6366F1; background:#EEF2FF; }
+    .opt-btn.ok { border-color:#059669; background:#D1FAE5; color:#065F46; }
+    .opt-btn.no { border-color:#E11D48; background:#FFE4E6; color:#9F1239; }
+    #stage { position:relative; height:150px; border:2px dashed #94A3B8; border-radius:16px; background:#F8FAFC; overflow:hidden; }
+    #rocket { position:absolute; left:24px; top:46px; width:56px; height:56px; border-radius:14px; background:#6366F1; color:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; }
+    .a-in { animation: popIn .6s ease forwards; }
+    .a-em { animation: pulse .7s ease; }
+    .a-ex { animation: flyOut .6s ease forwards; }
+    .a-pt { animation: movePath 1.6s ease-in-out forwards; }
+    @keyframes popIn { 0%{opacity:0;transform:scale(.2)} 100%{opacity:1;transform:scale(1)} }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 40%{transform:scale(1.4) rotate(10deg)} }
+    @keyframes flyOut { 0%{opacity:1;transform:translateX(0)} 100%{opacity:0;transform:translateX(260px)} }
+    @keyframes movePath { 0%{left:24px;top:46px} 33%{left:35%;top:12px} 66%{left:65%;top:84px} 100%{left:calc(100% - 80px);top:46px} }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+<div class="max-w-6xl mx-auto mb-2"><a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-slate-300 text-slate-800 text-xs font-black no-underline hover:bg-slate-900 hover:text-white transition"><i class="fa-solid fa-house"></i> All Classes Hub</a></div>
+<div class="max-w-6xl mx-auto space-y-4">
+  <header class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-violet-50 via-white to-sky-50">
+    <div>
+      <span class="pill bg-violet-100 text-violet-800"><i class="fa-solid fa-film"></i> CLASS 6 • CH 11 • PERIOD 4</span>
+      <h1 class="text-xl sm:text-2xl font-black mt-1">Animation — Bringing Pictures to Life</h1>
+      <p class="text-sm text-slate-600">Sabai 10 topics step-by-step Romanized Nepali ma + live practical demo!</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="text-xs font-black bg-amber-100 border-2 border-amber-300 text-amber-900 px-3 py-2 rounded-xl">Progress: <span id="prog">1/10</span></div>
+      <button onclick="toggleSfx()" id="sfxBtn" class="text-xs font-black bg-white border-2 border-slate-300 px-3 py-2 rounded-xl cursor-pointer">🔊 ON</button>
+    </div>
+  </header>
+
+  <div class="grid lg:grid-cols-12 gap-4">
+    <!-- Topic Sidebar -->
+    <aside class="lg:col-span-4 card p-3 space-y-1.5 h-fit" id="sidebar"></aside>
+
+    <!-- Main Topic Stage -->
+    <main class="lg:col-span-8 card p-5 sm:p-6 space-y-4" id="stageWrap">
+      <div id="topicContent"></div>
+      <div class="flex items-center justify-between pt-3 border-t-2 border-slate-100">
+        <button onclick="go(cur-1)" id="prevBtn" class="px-4 py-2 rounded-xl bg-slate-100 font-black text-sm cursor-pointer disabled:opacity-40"><i class="fa-solid fa-arrow-left mr-1"></i> Previous</button>
+        <span class="text-xs font-bold text-slate-500" id="stepTag"></span>
+        <button onclick="go(cur+1)" id="nextBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-black text-sm cursor-pointer disabled:opacity-40">Next <i class="fa-solid fa-arrow-right ml-1"></i></button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+let sfx=true, ac=null, cur=0, fps=12, playing=true, fidx=0, lastT=0, rafOn=false;
+const beep=(f=500,d=.07,t='sine')=>{if(!sfx)return;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}};
+const toggleSfx=()=>{sfx=!sfx;document.getElementById('sfxBtn').textContent=sfx?'🔊 ON':'🔇 OFF';};
+
+const topics = [
+  {
+    badge:'TOPIC 1 • OVERVIEW', color:'bg-violet-100 text-violet-800',
+    title:'Aaja hami k-k sikchhaun?',
+    html:`
+      <p class="text-slate-700 leading-relaxed">Aaja ko class ma hami <strong>Animation</strong> ko magic bujhchhaun — static photo kasari chalcha, <strong>Video vs Animation</strong> ko farak, ra <strong>PowerPoint Motion Path</strong> kasari banauane!</p>
+      <div class="grid sm:grid-cols-3 gap-3 mt-3">
+        <div class="p-3 rounded-xl bg-violet-50 border-2 border-violet-200"><div class="font-black text-sm">1. Flipbook Magic</div><p class="text-xs text-slate-600 mt-1">Dherai photo fast paltauda motion dekhine reason.</p></div>
+        <div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200"><div class="font-black text-sm">2. Video vs Animation</div><p class="text-xs text-slate-600 mt-1">Camera le khicheko vs computer le banako frames.</p></div>
+        <div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-200"><div class="font-black text-sm">3. PPT Lab</div><p class="text-xs text-slate-600 mt-1">Shape ma Motion Path lagayera F5 ma test garne.</p></div>
+      </div>`
+  },
+  {
+    badge:'TOPIC 2 • DEFINITION', color:'bg-indigo-100 text-indigo-800',
+    title:'What Is Animation? (Flipbook Analogy)',
+    html:`
+      <p class="text-slate-700 leading-relaxed"><strong>Animation</strong> bhane ko <em>ek pachi arko still pictures (frames) lai chitto-chitto dekhayera movement create garne</em> technique ho.</p>
+      <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200">
+        <div class="font-black text-sm text-amber-900"><i class="fa-solid fa-lightbulb mr-1"></i> Nepali Analogy (Flipbook!)</div>
+        <p class="text-sm text-slate-700 mt-1">Afnai copy ko 20 page ma stick-man ko alikati change bhako drawing banau, ani page haru <strong>sarara</strong> paltaau — tyo stick-man daudeko jasto dekhincha! Ho, tei ho <strong>Animation</strong>.</p>
+      </div>
+      <div class="p-3 rounded-xl bg-white border-2 border-slate-200">
+        <div class="text-xs font-extrabold text-slate-500 mb-2">CLICK GARERA FRAME STEP-BY-STEP HERA:</div>
+        <div class="flex items-center gap-2 flex-wrap" id="flipBtns">
+          ${[1,2,3,4,5].map(i=>`<button onclick="showStepBall(${i})" class="px-3 py-1.5 rounded-lg border-2 border-indigo-200 bg-indigo-50 font-black text-xs cursor-pointer">Frame ${i}</button>`).join('')}
+        </div>
+        <div class="mt-3 relative h-14 bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+          <div id="stepBall" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-indigo-600 transition-all duration-200"></div>
+        </div>
+        <div id="stepBallTxt" class="text-xs font-bold text-indigo-800 mt-2">Frame 1 click gara → ball position change huncha!</div>
+      </div>`
+  },
+  {
+    badge:'TOPIC 3 • FPS LAB', color:'bg-sky-100 text-sky-800',
+    title:'Why Do Our Eyes See Smooth Motion? (FPS)',
+    html:`
+      <p class="text-slate-700 leading-relaxed">Hamro aankha ra brain le <strong>ek second ma dherai frames</strong> (<strong>FPS = Frames Per Second</strong>) aayo bhane alag-alag photo chhutyauna sakdaina — tesle sabai lai <strong>jodera smooth movement</strong> dekhaucha.</p>
+      <canvas id="c6Canvas" width="520" height="170" class="w-full rounded-2xl border-2 border-sky-200 bg-white"></canvas>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex-1 min-w-[180px]">
+          <label class="text-xs font-black">FPS Slider: <span id="fpsVal" class="text-indigo-700">12</span> frames/sec</label>
+          <input type="range" min="1" max="24" value="12" class="w-full accent-indigo-600" oninput="setFps(this.value)" />
+        </div>
+        <button onclick="playing=!playing;beep()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-black cursor-pointer">Play / Pause</button>
+      </div>
+      <div id="fpsNote" class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-900">12 FPS: Cartoon jasto smooth lagcha!</div>`
+  },
+  {
+    badge:'TOPIC 4 • COMPARISON', color:'bg-pink-100 text-pink-800',
+    title:'Video vs Animation — Real Farak K Ho?',
+    html:`
+      <p class="text-slate-700">Exam ma dherai sodhne question! Click garera duitai ko real examples hera:</p>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div onclick="beep(420)" class="p-4 rounded-2xl bg-pink-50 border-2 border-pink-200 cursor-pointer hover:shadow-md">
+          <div class="text-lg font-black text-pink-900"><i class="fa-solid fa-video mr-1"></i> Video</div>
+          <ul class="text-sm text-slate-700 mt-2 space-y-1 list-disc pl-5">
+            <li><strong>Real camera</strong> le record garcha</li>
+            <li>Asli manche, thau, ra real-life action</li>
+            <li>Examples: Movie shooting, YouTube vlog, news clip</li>
+          </ul>
+        </div>
+        <div onclick="beep(640)" class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200 cursor-pointer hover:shadow-md">
+          <div class="text-lg font-black text-indigo-900"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Animation</div>
+          <ul class="text-sm text-slate-700 mt-2 space-y-1 list-disc pl-5">
+            <li><strong>Drawings / computer frames</strong> bata bancha</li>
+            <li>Real camera chahidaina (imagination possible!)</li>
+            <li>Examples: Cartoon, anime, PPT Motion Path, GIF</li>
+          </ul>
+        </div>
+      </div>
+      <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">
+        Exam Trick: "Camera le khicheko?" → <strong>Video</strong> | "Drawn/Computer le banako?" → <strong>Animation</strong>!
+      </div>`
+  },
+  {
+    badge:'TOPIC 5 • POWERPOINT', color:'bg-emerald-100 text-emerald-800',
+    title:'4 Types of PowerPoint Animations (Live Test!)',
+    html:`
+      <p class="text-slate-700">MS PowerPoint ko <strong>Animations Tab</strong> ma 4 category huncha. Button thichera live rocket hera:</p>
+      <div id="stage"><div id="rocket">🚀</div></div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button onclick="anim('in')" class="py-2 rounded-xl bg-emerald-100 border-2 border-emerald-300 font-black text-xs cursor-pointer">1. Entrance</button>
+        <button onclick="anim('em')" class="py-2 rounded-xl bg-amber-100 border-2 border-amber-300 font-black text-xs cursor-pointer">2. Emphasis</button>
+        <button onclick="anim('ex')" class="py-2 rounded-xl bg-rose-100 border-2 border-rose-300 font-black text-xs cursor-pointer">3. Exit</button>
+        <button onclick="anim('pt')" class="py-2 rounded-xl bg-indigo-100 border-2 border-indigo-300 font-black text-xs cursor-pointer">4. Motion Path</button>
+      </div>
+      <div id="animMsg" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">Har button click garera kasari farak kaam garcha hera!</div>`
+  },
+  {
+    badge:'TOPIC 6 • CHECKPOINT 1', color:'bg-amber-100 text-amber-800',
+    title:'❓ Brain Teaser 1 (No Spoiler!)',
+    html:`
+      <p class="font-bold text-slate-900 text-base">Ek student le copy ko 20 page ma stick-figure banayera chitto-chitto paltauda figure daudeko jasto dekhincha. Yo k ho?</p>
+      <div class="space-y-2 mt-3" id="q1">
+        <button class="opt-btn" onclick="ans('q1',this,false,'Audio ta sunne sound matra ho.')">A) Audio</button>
+        <button class="opt-btn" onclick="ans('q1',this,true,'B) Animation! Rapid still frames le aankha lai movement dekhaucha.')">B) Animation</button>
+        <button class="opt-btn" onclick="ans('q1',this,false,'Text ta static words matra ho.')">C) Text</button>
+        <button class="opt-btn" onclick="ans('q1',this,false,'Spreadsheet calculation ko lagi ho.')">D) Spreadsheet</button>
+      </div>
+      <div id="q1-fb" class="mt-3 text-sm font-bold hidden"></div>`
+  },
+  {
+    badge:'TOPIC 7 • LAB PRACTICAL', color:'bg-sky-100 text-sky-800',
+    title:'Lab Guide: PowerPoint Motion Path Steps',
+    html:`
+      <p class="text-slate-700">Computer lab ma yo <strong>4 step</strong> check-tick gardai gara:</p>
+      <div class="space-y-2">
+        ${[
+          ['Step 1: Shape Insert gara', 'Insert tab → Shapes → Car wa Ball shape slide ma draw gara.'],
+          ['Step 2: Animations Tab khola', 'Top menu bata Animations → Add Animation → Motion Paths (Lines / Loops) choose gara.'],
+          ['Step 3: Path Adjust gara', 'Green dot = Start, Red dot = End! Red dot drag garera move hune direction set gara.'],
+          ['Step 4: Slide Show Test gara', 'Keyboard ma F5 thicha ani click garera object smoothly move bhako hera!']
+        ].map((s,i)=>`<label class="flex gap-3 p-3 rounded-xl bg-white border-2 border-slate-200 cursor-pointer hover:border-sky-400"><input type="checkbox" onchange="beep(600)" class="w-5 h-5 mt-0.5 accent-sky-600"/><div><div class="font-black text-sm">${s[0]}</div><div class="text-xs text-slate-600">${s[1]}</div></div></label>`).join('')}
+      </div>`
+  },
+  {
+    badge:'TOPIC 8 • CHECKPOINT 2', color:'bg-amber-100 text-amber-800',
+    title:'❓ Quick Challenge 2 (No Spoiler!)',
+    html:`
+      <p class="font-bold text-slate-900 text-base">Tala madhye kun chai drawn frames hoina, <strong>real camera</strong> le record gareko huncha?</p>
+      <div class="space-y-2 mt-3" id="q2">
+        <button class="opt-btn" onclick="ans('q2',this,false,'Cartoon drawn/computer animation ho.')">A) Cartoon</button>
+        <button class="opt-btn" onclick="ans('q2',this,false,'Looping stick-figure GIF pani animation ho.')">B) Stick-figure GIF</button>
+        <button class="opt-btn" onclick="ans('q2',this,true,'C) Video! Real-life actions camera le capture garcha.')">C) Video</button>
+        <button class="opt-btn" onclick="ans('q2',this,false,'Motion Path PPT animation effect ho.')">D) Motion Path</button>
+      </div>
+      <div id="q2-fb" class="mt-3 text-sm font-bold hidden"></div>`
+  },
+  {
+    badge:'TOPIC 9 • DESIGN TIP', color:'bg-rose-100 text-rose-800',
+    title:'Common Mistake: Dherai Animation Nahala!',
+    html:`
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-300">
+          <div class="font-black text-emerald-900">✅ DO (Ramro Slide)</div>
+          <ul class="text-sm text-slate-700 mt-2 space-y-1 list-disc pl-5">
+            <li>1–2 clean animations per slide</li>
+            <li>Important diagram lai highlight gara</li>
+            <li>Fast & smooth timing (0.5s – 1s)</li>
+          </ul>
+        </div>
+        <div class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300">
+          <div class="font-black text-rose-900">❌ DON'T (Distracting Slide)</div>
+          <ul class="text-sm text-slate-700 mt-2 space-y-1 list-disc pl-5">
+            <li>Sabai line spin/bounce garaune</li>
+            <li>Ekdam slow 5-second animation</li>
+            <li>Padhne student ko dhyan todne effects</li>
+          </ul>
+        </div>
+      </div>`
+  },
+  {
+    badge:'TOPIC 10 • SUMMARY', color:'bg-emerald-100 text-emerald-800',
+    title:'🏆 Ready! Grade 6 Multimedia Creator Summary',
+    html:`
+      <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-50 to-emerald-50 border-2 border-amber-300 text-center space-y-2">
+        <div class="text-4xl">🏅</div>
+        <div class="text-xl font-black text-slate-900">Grade 6 Multimedia Creator!</div>
+        <p class="text-sm text-slate-700">Aaja timile Animation ko 3 golden rules sikeu:</p>
+      </div>
+      <ul class="space-y-2 text-sm font-semibold text-slate-800 mt-2">
+        <li class="p-2.5 rounded-xl bg-white border border-slate-200">1. <strong>Animation</strong> = rapid still frames creating smooth motion (Flipbook!)</li>
+        <li class="p-2.5 rounded-xl bg-white border border-slate-200">2. <strong>Video</strong> = real camera action | <strong>Animation</strong> = drawn/computer frames</li>
+        <li class="p-2.5 rounded-xl bg-white border border-slate-200">3. PowerPoint ma <strong>Entrance, Emphasis, Exit, Motion Path</strong> — kam tara clean use gara!</li>
+      </ul>`
+  }
+];
+
+function renderSidebar(){
+  document.getElementById('sidebar').innerHTML = topics.map((t,i)=>`
+    <button onclick="go(${i})" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-bold ${i===cur?'active':'bg-slate-50 text-slate-700'}">
+      <span class="opacity-70">${i+1}.</span> ${t.title.replace(/^[^\w]+ /,'')}
+    </button>`).join('');
+}
+
+function go(i){
+  if(i<0||i>=topics.length)return;
+  cur=i; beep(460,.04,'triangle');
+  const t=topics[i];
+  document.getElementById('prog').textContent=`${i+1}/${topics.length}`;
+  document.getElementById('stepTag').textContent=`Slide Topic ${i+1} of ${topics.length}`;
+  document.getElementById('prevBtn').disabled=i===0;
+  document.getElementById('nextBtn').disabled=i===topics.length-1;
+  document.getElementById('topicContent').innerHTML=`
+    <span class="pill ${t.color}">${t.badge}</span>
+    <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-2 mb-3">${t.title}</h2>
+    <div class="space-y-3">${t.html}</div>`;
+  renderSidebar();
+  if(i===2 && !rafOn){ rafOn=true; requestAnimationFrame(drawFps); }
+}
+
+function showStepBall(n){
+  beep(380+n*55);
+  document.getElementById('stepBall').style.left = (12 + (n-1)*78) + 'px';
+  document.getElementById('stepBallTxt').textContent = `Frame ${n}: Ball ko position shift bhayo — fast paltauda smooth run jasto dekhincha!`;
+}
+function setFps(v){
+  fps=parseInt(v,10);
+  const fv=document.getElementById('fpsVal'), fn=document.getElementById('fpsNote');
+  if(fv) fv.textContent=fps;
+  if(fn) fn.textContent = fps<=3 ? `${fps} FPS: Slow slideshow — brain le alag photo dekhcha!` : fps<=10 ? `${fps} FPS: Choppy flipbook motion.` : fps<=18 ? `${fps} FPS: Smooth cartoon jasto!` : `${fps} FPS: Cinema-smooth (24 FPS movie standard)!`;
+}
+function drawFps(ts){
+  const c=document.getElementById('c6Canvas');
+  if(!c){ rafOn=false; return; }
+  const ctx=c.getContext('2d');
+  if(playing && ts-lastT >= 1000/fps){ fidx=(fidx+1)%12; lastT=ts; }
+  ctx.clearRect(0,0,c.width,c.height);
+  const x=40+(fidx/11)*(c.width-80), bounce=Math.sin(((fidx%6)/5)*Math.PI)*82;
+  ctx.fillStyle='#E2E8F0'; ctx.beginPath(); ctx.ellipse(x,148,18,5,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#6366F1'; ctx.beginPath(); ctx.arc(x,132-bounce,20,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#334155'; ctx.font='bold 12px sans-serif'; ctx.fillText(`Frame ${fidx+1}/12`,12,20);
+  requestAnimationFrame(drawFps);
+}
+function anim(t){
+  beep(540);
+  const r=document.getElementById('rocket'), m=document.getElementById('animMsg');
+  r.className=''; r.style.left='24px'; r.style.top='46px'; r.style.opacity='1'; void r.offsetWidth;
+  const map={
+    in:['a-in','Entrance: Object slide ma naya enter huncha!'],
+    em:['a-em','Emphasis: Already bhako object lai zoom/shake garera highlight garcha!'],
+    ex:['a-ex','Exit: Object slide bata bahira jancha!'],
+    pt:['a-pt','Motion Path: Draw gareko custom path ma object travel garcha!']
+  };
+  r.classList.add(map[t][0]); m.textContent=map[t][1];
+}
+function ans(qid,btn,ok,msg){
+  document.querySelectorAll(`#${qid} .opt-btn`).forEach(b=>b.classList.remove('ok','no'));
+  btn.classList.add(ok?'ok':'no');
+  const fb=document.getElementById(qid+'-fb');
+  fb.className='mt-3 p-3 rounded-xl text-sm font-bold '+(ok?'bg-emerald-100 text-emerald-900':'bg-rose-100 text-rose-900');
+  fb.textContent=(ok?'✅ ':'❌ ')+msg;
+  beep(ok?720:180,.14,ok?'sine':'sawtooth');
+}
+
+go(0);
+</script>
+</body>
+</html>
