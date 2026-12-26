@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Class 10 — Advanced File Reading in Python (Ch 4, P6) Interactive Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; color:#0F172A;
+      background: linear-gradient(#EAE5DA 1px, transparent 1px), linear-gradient(90deg, #EAE5DA 1px, transparent 1px), #FAF9F6;
+      background-size: 32px 32px; }
+    .card { background:#fff; border:2px solid #E2E8F0; border-radius:20px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800; }
+    .nav-item { cursor:pointer; transition:.15s; border:2px solid #E2E8F0; }
+    .nav-item.active { background:#4338CA; color:#fff; border-color:#312E81; }
+    .code { background:#0F172A; color:#E2E8F0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; padding:12px 14px; border-radius:12px; font-size:13px; overflow-x:auto; white-space:pre; line-height:1.55; }
+    .opt-btn { width:100%; text-align:left; padding:11px 14px; border-radius:12px; border:2px solid #E2E8F0; background:#F8FAFC; font-weight:700; cursor:pointer; transition:.14s; }
+    .opt-btn:hover { border-color:#4338CA; background:#EEF2FF; }
+    .opt-btn.ok { border-color:#059669; background:#D1FAE5; color:#065F46; }
+    .opt-btn.no { border-color:#E11D48; background:#FFE4E6; color:#9F1239; }
+    .fline { padding:6px 10px; border-radius:8px; font-family:ui-monospace,monospace; font-size:13px; border:2px solid transparent; transition:.18s; }
+    .fline.active { background:#FEF3C7; border-color:#F59E0B; font-weight:900; transform:translateX(4px); }
+    .fline.done { background:#F1F5F9; color:#94A3B8; }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+<div class="max-w-6xl mx-auto mb-2">
+  <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-slate-300 text-slate-800 text-xs font-black no-underline hover:bg-slate-900 hover:text-white transition"><i class="fa-solid fa-house"></i> All Classes Hub</a>
+</div>
+<div class="max-w-6xl mx-auto space-y-4">
+  <header class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-indigo-50 via-white to-teal-50">
+    <div>
+      <span class="pill bg-indigo-100 text-indigo-800"><i class="fa-brands fa-python"></i> CLASS 10 • CH 4 • PERIOD 6</span>
+      <h1 class="text-xl sm:text-2xl font-black mt-1">Advanced File Reading &amp; CSV Record Parsing</h1>
+      <p class="text-sm text-slate-600">.read(), .readline(), .readlines(), for line in f:, strip().split(",") — live cursor simulator!</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="text-xs font-black bg-amber-100 border-2 border-amber-300 text-amber-900 px-3 py-2 rounded-xl">Progress: <span id="prog">1/10</span></div>
+      <button onclick="toggleSfx()" id="sfxBtn" class="text-xs font-black bg-white border-2 border-slate-300 px-3 py-2 rounded-xl cursor-pointer">🔊 ON</button>
+    </div>
+  </header>
+
+  <div class="grid lg:grid-cols-12 gap-4">
+    <aside class="lg:col-span-4 card p-3 space-y-1.5 h-fit" id="sidebar"></aside>
+    <main class="lg:col-span-8 card p-5 sm:p-6 space-y-4">
+      <div id="topicContent"></div>
+      <div class="flex items-center justify-between pt-3 border-t-2 border-slate-100">
+        <button onclick="go(cur-1)" id="prevBtn" class="px-4 py-2 rounded-xl bg-slate-100 font-black text-sm cursor-pointer disabled:opacity-40"><i class="fa-solid fa-arrow-left mr-1"></i> Previous</button>
+        <span class="text-xs font-bold text-slate-500" id="stepTag"></span>
+        <button onclick="go(cur+1)" id="nextBtn" class="px-4 py-2 rounded-xl bg-indigo-700 text-white font-black text-sm cursor-pointer disabled:opacity-40">Next <i class="fa-solid fa-arrow-right ml-1"></i></button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+let sfx=true, ac=null, cur=0;
+const beep=(f=500,d=.07,t='sine')=>{if(!sfx)return;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}};
+const toggleSfx=()=>{sfx=!sfx;document.getElementById('sfxBtn').textContent=sfx?'🔊 ON':'🔇 OFF';};
+
+const fileLines = [
+  '1,Aayush,10',
+  '2,Bipana,10',
+  '3,Sita,10',
+  '4,Ram,10'
+];
+let ptr = 0, stripOn = true, pipeStep = 0;
+
+const topics = [
+  { badge:'TOPIC 1 • LIVE ANIMATION', color:'bg-indigo-100 text-indigo-800', title:'Disk → RAM → strip() → split(",") Live Flow!',
+    html:`<p class="text-slate-700 leading-relaxed">File bata data kasari <strong><code>students.txt</code></strong> → <strong><code>.strip()</code></strong> (scissors cuts <code>\\n</code>) → <strong><code>.split(",")</code></strong> → Output ma pugincha live hera:</p>
+    <canvas id="flowCanvas" width="580" height="165" class="w-full rounded-2xl border-2 border-indigo-200 bg-slate-900"></canvas>
+    <div class="flex flex-wrap gap-2">
+      <button onclick="sendPacket()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs cursor-pointer hover:bg-emerald-700"><i class="fa-solid fa-play mr-1"></i> Send Next Student Line</button>
+      <button onclick="flowPaused=!flowPaused;beep()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 font-black text-xs cursor-pointer">Pause / Resume</button>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-3 text-sm">
+      <div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200"><div class="font-black">f.read()</div><p class="text-xs text-slate-600 mt-1">Pura kitab <strong>ekai saas ma</strong> string banayera padhne!</p></div>
+      <div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-200"><div class="font-black">f.readline()</div><p class="text-xs text-slate-600 mt-1">Ekchoti ma <strong>1 line</strong> matra padhne (bookmark agadi badhcha).</p></div>
+      <div class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-200"><div class="font-black">f.readlines()</div><p class="text-xs text-slate-600 mt-1">Sabai lines lai <strong>Python List []</strong> ma sticky-note jastai rakhne.</p></div>
+    </div>` },
+  { badge:'TOPIC 2 • COMPARE LIVE', color:'bg-sky-100 text-sky-800', title:'Compare: .read() vs .readline() vs .readlines()',
+    html:`<p class="text-slate-700">Button thichera <strong>exact Python return value</strong> (hidden <code>\\n</code> sahit!) hera:</p>
+    <div class="flex flex-wrap gap-2">
+      <button onclick="cmp('read')" class="px-3 py-2 rounded-xl bg-sky-600 text-white font-black text-xs cursor-pointer">f.read()</button>
+      <button onclick="cmp('readline')" class="px-3 py-2 rounded-xl bg-amber-500 text-white font-black text-xs cursor-pointer">f.readline()</button>
+      <button onclick="cmp('readlines')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs cursor-pointer">f.readlines()</button>
+    </div>
+    <div id="cmpType" class="text-xs font-black text-indigo-800"></div>
+    <div id="cmpOut" class="code text-emerald-300"># Click any method above!</div>` },
+  { badge:'TOPIC 3 • CURSOR SIMULATOR', color:'bg-amber-100 text-amber-800', title:'Live File Pointer Simulator (f.readline())',
+    html:`<p class="text-slate-700"><strong><code>f.readline()</code></strong> thichdai jau — yellow cursor tala sardai jancha! End ma <code>""</code> (EOF) aaucha.</p>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div class="p-3 rounded-2xl bg-white border-2 border-amber-200 space-y-1.5" id="fBox"></div>
+      <div class="space-y-2">
+        <div class="flex gap-2">
+          <button onclick="stepReadline()" class="flex-1 py-2 rounded-xl bg-amber-500 text-white font-black text-xs cursor-pointer">Call f.readline()</button>
+          <button onclick="resetPtr()" class="px-3 py-2 rounded-xl bg-slate-200 font-black text-xs cursor-pointer">f.seek(0)</button>
+        </div>
+        <div id="ptrOut" class="code text-amber-300"># Click "Call f.readline()"!</div>
+      </div>
+    </div>` },
+  { badge:'TOPIC 4 • LOOP MAGIC', color:'bg-emerald-100 text-emerald-800', title:'Best Way: for line in f: (Idiomatic Loop)',
+    html:`<p class="text-slate-700">Thulo file (1 lakh lines!) ma <code>.read()</code> le RAM bharincha. <strong><code>for line in f:</code></strong> le ek-ek line matra memory ma lyaucha!</p>
+    <div class="code">with open("students.txt", "r") as f:
+    for line in f:
+        print(line.strip())   # Auto closes file too!</div>
+    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-900">💡 <strong>with open(...) as f:</strong> use garda <code>f.close()</code> birsiyo bhane pani file auto-close huncha!</div>` },
+  { badge:'TOPIC 5 • CHECKPOINT 1', color:'bg-amber-100 text-amber-800', title:'❓ Checkpoint 1 (No Spoiler!)',
+    html:`<p class="font-bold text-slate-900">Kun method le file ko sabai lines lai <strong>Python List</strong> (<code>[...]</code>) banayera return garcha?</p>
+    <div class="space-y-2 mt-3" id="q1">
+      <button class="opt-btn" onclick="ans('q1',this,false,'read() le euta giant string return garcha, list hoina.')">A) f.read()</button>
+      <button class="opt-btn" onclick="ans('q1',this,false,'readline() le ekchoti ma 1 line (string) matra dincha.')">B) f.readline()</button>
+      <button class="opt-btn" onclick="ans('q1',this,true,'C) f.readlines()! Sabai lines lai list ko elements banayera return garcha.')">C) f.readlines()</button>
+      <button class="opt-btn" onclick="ans('q1',this,false,'write() le file ma data lekhcha.')">D) f.write()</button>
+    </div><div id="q1-fb" class="mt-3 text-sm font-bold hidden"></div>` },
+  { badge:'TOPIC 6 • CSV PIPELINE', color:'bg-violet-100 text-violet-800', title:'Step-by-Step: line.strip().split(",")',
+    html:`<p class="text-slate-700">Button thichera <strong>raw file line</strong> kasari Roll, Name ra Grade ma tukrincha hera!</p>
+    <div class="flex flex-wrap gap-2">
+      <button onclick="setPipe(0)" class="px-3 py-1.5 rounded-xl bg-slate-200 font-black text-xs cursor-pointer">0. Raw Line</button>
+      <button onclick="setPipe(1)" class="px-3 py-1.5 rounded-xl bg-amber-200 font-black text-xs cursor-pointer">1. .strip()</button>
+      <button onclick="setPipe(2)" class="px-3 py-1.5 rounded-xl bg-violet-200 font-black text-xs cursor-pointer">2. .split(",")</button>
+      <button onclick="setPipe(3)" class="px-3 py-1.5 rounded-xl bg-emerald-200 font-black text-xs cursor-pointer">3. data[0..2]</button>
+    </div>
+    <div id="pipeBox" class="code text-sky-300"></div>` },
+  { badge:'TOPIC 7 • STRIP BUG LAB', color:'bg-rose-100 text-rose-800', title:'Why .strip() Matters! (Bug Toggle)',
+    html:`<p class="text-slate-700"><code>.strip()</code> na-halda <strong>hidden <code>\\n</code></strong> le output ma extra blank line &amp; password bug lyaucha!</p>
+    <button id="sBtn" onclick="togStrip()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs cursor-pointer">Mode: WITH .strip() ✅</button>
+    <div id="sOut" class="code"></div>` },
+  { badge:'TOPIC 8 • CHECKPOINT 2', color:'bg-amber-100 text-amber-800', title:'❓ Checkpoint 2 (No Spoiler!)',
+    html:`<p class="font-bold text-slate-900">Text file bata line read garda <strong><code>line.strip()</code></strong> le k kaam garcha?</p>
+    <div class="space-y-2 mt-3" id="q2">
+      <button class="opt-btn" onclick="ans('q2',this,true,'A) Trailing \\n (newline) ra extra spaces hataucha!')">A) Trailing \n ra extra spaces hataucha</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'File delete garna os.remove() huncha.')">B) File delete garcha</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'List banauna .split() use huncha.')">C) Line lai list banaucha</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'Uppercase ko lagi .upper() use huncha.')">D) Text lai uppercase garcha</button>
+    </div><div id="q2-fb" class="mt-3 text-sm font-bold hidden"></div>` },
+  { badge:'TOPIC 9 • LIVE COUNTER LAB', color:'bg-teal-100 text-teal-800', title:'Lab: Count Total Students in students.txt',
+    html:`<p class="text-slate-700">Naya student add gara ani <strong>Run Python Counter</strong> thichera live result hera!</p>
+    <div class="flex gap-2">
+      <input id="stuN" type="text" placeholder="Name (e.g. Kriti)" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-sm bg-white"/>
+      <button onclick="addStu()" class="px-3 py-1.5 rounded-xl bg-teal-600 text-white font-black text-xs cursor-pointer">+ Add Row</button>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div id="stuFile" class="code text-sky-300"></div>
+      <div id="stuOut" class="code text-emerald-300"></div>
+    </div>` },
+  { badge:'TOPIC 10 • SUMMARY', color:'bg-emerald-100 text-emerald-800', title:'🏆 Full Period 6 Reference Code (SEE Ready)',
+    html:`<div class="code text-xs">count = 0
+with open("students.txt", "r") as f:
+    for line in f:
+        data = line.strip().split(",")
+        print(f"Roll: {data[0]} | Name: {data[1]} | Class: {data[2]}")
+        count += 1
+print("Total students:", count)</div>` }
+];
+
+function renderSidebar(){
+  document.getElementById('sidebar').innerHTML = topics.map((t,i)=>`
+    <button onclick="go(${i})" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-bold ${i===cur?'active':'bg-slate-50 text-slate-700'}">
+      <span class="opacity-70">${i+1}.</span> ${t.title.replace(/^[^\w]+ /,'')}
+    </button>`).join('');
+}
+function go(i){
+  if(i<0||i>=topics.length)return; cur=i; beep(480,.04,'triangle');
+  const t=topics[i];
+  document.getElementById('prog').textContent=`${i+1}/${topics.length}`;
+  document.getElementById('stepTag').textContent=`Topic ${i+1} of ${topics.length}`;
+  document.getElementById('prevBtn').disabled=i===0;
+  document.getElementById('nextBtn').disabled=i===topics.length-1;
+  document.getElementById('topicContent').innerHTML=`<span class="pill ${t.color}">${t.badge}</span><h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-2 mb-3">${t.title}</h2><div class="space-y-3">${t.html}</div>`;
+  renderSidebar();
+  if(i===0) startFlowAnim();
+  if(i===2) renderPtr();
+  if(i===5) setPipe(pipeStep);
+  if(i===6) renderStrip();
+  if(i===8) renderStuLab();
+}
+
+// --- Live Disk -> .strip() -> .split(",") -> Output Data Flow Animation ---
+let flowRaf=false, flowPaused=false, pktList=[], pktSeq=0;
+function sendPacket(){
+  beep(560,.06,'triangle');
+  const txt = fileLines[pktSeq % fileLines.length];
+  pktSeq++;
+  pktList.push({ x: 85, raw: txt, parts: txt.split(',') });
+}
+function startFlowAnim(){
+  if(pktList.length===0) sendPacket();
+  if(flowRaf) return;
+  flowRaf=true;
+  requestAnimationFrame(drawFlow);
+}
+function drawFlow(){
+  const c=document.getElementById('flowCanvas');
+  if(!c){ flowRaf=false; return; }
+  const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  // Pipeline line
+  ctx.strokeStyle='#334155'; ctx.lineWidth=6;
+  ctx.beginPath(); ctx.moveTo(60,82); ctx.lineTo(520,82); ctx.stroke();
+  // Stage boxes
+  const stages = [
+    [16, 'DISK', 'students.txt', '#0EA5E9'],
+    [188, 'STAGE 1', '.strip() ✂️', '#F59E0B'],
+    [340, 'STAGE 2', '.split(",")', '#A855F7'],
+    [480, 'OUTPUT', '3 Variables', '#10B981']
+  ];
+  stages.forEach(([sx, top, lbl, col])=>{
+    ctx.fillStyle='#1E293B'; ctx.strokeStyle=col; ctx.lineWidth=2.5;
+    ctx.fillRect(sx, 20, 88, 124); ctx.strokeRect(sx, 20, 88, 124);
+    ctx.fillStyle=col; ctx.font='bold 10px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(top, sx+44, 38);
+    ctx.fillStyle='#F8FAFC'; ctx.font='bold 11px monospace';
+    ctx.fillText(lbl, sx+44, 134);
+  });
+  // Packets moving across bus
+  pktList.forEach(p=>{
+    if(!flowPaused) p.x += 1.65;
+    ctx.textAlign='center';
+    if(p.x < 232){
+      ctx.fillStyle='#38BDF8'; ctx.fillRect(p.x-48, 66, 96, 30);
+      ctx.fillStyle='#0F172A'; ctx.font='bold 10px monospace';
+      ctx.fillText(p.raw+'\\n', p.x, 85);
+    } else if(p.x < 384){
+      ctx.fillStyle='#FBBF24'; ctx.fillRect(p.x-44, 66, 88, 30);
+      ctx.fillStyle='#0F172A'; ctx.font='bold 10px monospace';
+      ctx.fillText(p.raw, p.x, 85);
+    } else {
+      // Split into 3 floating pills
+      const cols=['#38BDF8','#C084FC','#34D399'];
+      p.parts.forEach((pt, idx)=>{
+        const py = 50 + idx*32;
+        ctx.fillStyle=cols[idx]; ctx.fillRect(p.x-30, py-11, 60, 22);
+        ctx.fillStyle='#0F172A'; ctx.font='bold 10px monospace';
+        ctx.fillText(pt, p.x, py+4);
+      });
+    }
+  });
+  pktList = pktList.filter(p=>p.x < 570);
+  if(pktList.length===0 && !flowPaused) sendPacket();
+  requestAnimationFrame(drawFlow);
+}
+
+function cmp(m){
+  beep(560);
+  const ty=document.getElementById('cmpType'), out=document.getElementById('cmpOut');
+  if(m==='read'){ ty.textContent='Return type: str (Single giant string)'; out.textContent="'1,Aayush,10\\n2,Bipana,10\\n3,Sita,10\\n4,Ram,10'"; }
+  else if(m==='readline'){ ty.textContent='Return type: str (Only ONE line)'; out.textContent="'1,Aayush,10\\n'"; }
+  else { ty.textContent='Return type: list (List of strings)'; out.textContent="[\n  '1,Aayush,10\\n',\n  '2,Bipana,10\\n',\n  '3,Sita,10\\n',\n  '4,Ram,10'\n]"; }
+}
+function renderPtr(){
+  const box=document.getElementById('fBox'); if(!box)return;
+  box.innerHTML = fileLines.map((l,i)=>`<div class="fline ${i===ptr?'active':i<ptr?'done':''}">${i===ptr?'👉 ':'   '}${l}\\n</div>`).join('') + (ptr>=fileLines.length?'<div class="text-xs font-black text-rose-600 px-2 pt-1">📍 EOF (End of File)</div>':'');
+}
+function stepReadline(){
+  const out=document.getElementById('ptrOut');
+  if(ptr<fileLines.length){ beep(620); out.textContent=`>>> f.readline()\n'${fileLines[ptr]}\\n'`; ptr++; }
+  else { beep(220,.1,'sawtooth'); out.textContent=`>>> f.readline()\n''   # Empty string = EOF!`; }
+  renderPtr();
+}
+function resetPtr(){beep(440);ptr=0;document.getElementById('ptrOut').textContent='# Pointer reset to byte 0!';renderPtr();}
+
+function setPipe(s){
+  pipeStep=s; beep(420+s*70,.05);
+  const b=document.getElementById('pipeBox'); if(!b)return;
+  const msgs=[
+    `# Step 0: Raw line from file\nline = "1,Aayush,10\\n"`,
+    `# Step 1: Remove trailing newline\nclean = line.strip()\n# -> "1,Aayush,10"`,
+    `# Step 2: Split by comma into List\ndata = clean.split(",")\n# -> ["1", "Aayush", "10"]`,
+    `# Step 3: Access by index\ndata[0] -> "1"      (Roll)\ndata[1] -> "Aayush" (Name)\ndata[2] -> "10"     (Class)`
+  ];
+  b.textContent=msgs[s];
+}
+function togStrip(){stripOn=!stripOn;beep(stripOn?700:200);renderStrip();}
+function renderStrip(){
+  const btn=document.getElementById('sBtn'), out=document.getElementById('sOut'); if(!btn)return;
+  if(stripOn){
+    btn.textContent='Mode: WITH .strip() ✅'; btn.className='px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs cursor-pointer';
+    out.style.color='#6EE7B7';
+    out.textContent=`Roll: 1 | Name: Aayush | Class: 10\nRoll: 2 | Name: Bipana | Class: 10\n# Exact match: data[2] == "10" → True!`;
+  } else {
+    btn.textContent='Mode: NO .strip() 🐛'; btn.className='px-4 py-2 rounded-xl bg-rose-600 text-white font-black text-xs cursor-pointer';
+    out.style.color='#FDA4AF';
+    out.textContent=`Roll: 1 | Name: Aayush | Class: 10\n\nRoll: 2 | Name: Bipana | Class: 10\n\n# BUG: data[2] == "10\\n" != "10" → False!`;
+  }
+}
+function addStu(){
+  const n=document.getElementById('stuN').value.trim(); if(!n){beep(200);return;}
+  beep(640); fileLines.push(`${fileLines.length+1},${n},10`);
+  document.getElementById('stuN').value=''; renderStuLab();
+}
+function renderStuLab(){
+  document.getElementById('stuFile').textContent=fileLines.join('\n');
+  document.getElementById('stuOut').textContent=fileLines.map(l=>{const d=l.split(',');return `Roll:${d[0]} | ${d[1]}`;}).join('\n')+`\n\nTotal students: ${fileLines.length}`;
+}
+function ans(qid,btn,ok,msg){
+  document.querySelectorAll(`#${qid} .opt-btn`).forEach(b=>b.classList.remove('ok','no'));
+  btn.classList.add(ok?'ok':'no');
+  const fb=document.getElementById(qid+'-fb');
+  fb.className='mt-3 p-3 rounded-xl text-sm font-bold '+(ok?'bg-emerald-100 text-emerald-900':'bg-rose-100 text-rose-900');
+  fb.textContent=(ok?'✅ ':'❌ ')+msg;
+  beep(ok?720:180,.14,ok?'sine':'sawtooth');
+}
+go(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Class 9 — Advanced HTML Tables (Ch 4, P6) Interactive Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; color:#0F172A;
+      background: linear-gradient(#EAE5DA 1px, transparent 1px), linear-gradient(90deg, #EAE5DA 1px, transparent 1px), #FAF9F6;
+      background-size: 32px 32px; }
+    .card { background:#fff; border:2px solid #E2E8F0; border-radius:20px; box-shadow:0 8px 24px rgba(15,23,42,.06); }
+    .pill { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800; }
+    .nav-item { cursor:pointer; transition:.15s; border:2px solid #E2E8F0; }
+    .nav-item.active { background:#0284C7; color:#fff; border-color:#075985; }
+    .code { background:#0F172A; color:#E2E8F0; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; padding:12px 14px; border-radius:12px; font-size:13px; overflow-x:auto; white-space:pre; line-height:1.5; }
+    .opt-btn { width:100%; text-align:left; padding:11px 14px; border-radius:12px; border:2px solid #E2E8F0; background:#F8FAFC; font-weight:700; cursor:pointer; transition:.14s; }
+    .opt-btn:hover { border-color:#0284C7; background:#F0F9FF; }
+    .opt-btn.ok { border-color:#059669; background:#D1FAE5; color:#065F46; }
+    .opt-btn.no { border-color:#E11D48; background:#FFE4E6; color:#9F1239; }
+    .demo-tbl { border-collapse: separate; width: 100%; background: #E0F2FE; border-radius: 10px; }
+    .demo-tbl th { background: #0369A1; color: #fff; font-weight: 800; transition: all 0.2s ease; }
+    .demo-tbl td { background: #fff; color: #0F172A; font-weight: 600; transition: all 0.2s ease; }
+    @keyframes mergePop { 0% { transform: scale(0.95); filter: brightness(1.25); } 60% { transform: scale(1.03); } 100% { transform: scale(1); filter: brightness(1); } }
+    .merge-pop { animation: mergePop 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
+</head>
+<body class="p-3 sm:p-5">
+<div class="max-w-6xl mx-auto mb-2">
+  <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-2 border-slate-300 text-slate-800 text-xs font-black no-underline hover:bg-slate-900 hover:text-white transition"><i class="fa-solid fa-house"></i> All Classes Hub</a>
+</div>
+<div class="max-w-6xl mx-auto space-y-4">
+  <header class="card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-sky-50 via-white to-indigo-50">
+    <div>
+      <span class="pill bg-sky-100 text-sky-800"><i class="fa-solid fa-table"></i> CLASS 9 • CH 4 • PERIOD 6</span>
+      <h1 class="text-xl sm:text-2xl font-black mt-1">Advanced HTML Tables (border, padding, spacing, colspan, rowspan)</h1>
+      <p class="text-sm text-slate-600">Wall knockdown analogy, live slider test bench &amp; Class Routine builder — Romanized Nepali ma!</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="text-xs font-black bg-amber-100 border-2 border-amber-300 text-amber-900 px-3 py-2 rounded-xl">Progress: <span id="prog">1/10</span></div>
+      <button onclick="toggleSfx()" id="sfxBtn" class="text-xs font-black bg-white border-2 border-slate-300 px-3 py-2 rounded-xl cursor-pointer">🔊 ON</button>
+    </div>
+  </header>
+
+  <div class="grid lg:grid-cols-12 gap-4">
+    <aside class="lg:col-span-4 card p-3 space-y-1.5 h-fit" id="sidebar"></aside>
+    <main class="lg:col-span-8 card p-5 sm:p-6 space-y-4">
+      <div id="topicContent"></div>
+      <div class="flex items-center justify-between pt-3 border-t-2 border-slate-100">
+        <button onclick="go(cur-1)" id="prevBtn" class="px-4 py-2 rounded-xl bg-slate-100 font-black text-sm cursor-pointer disabled:opacity-40"><i class="fa-solid fa-arrow-left mr-1"></i> Previous</button>
+        <span class="text-xs font-bold text-slate-500" id="stepTag"></span>
+        <button onclick="go(cur+1)" id="nextBtn" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-black text-sm cursor-pointer disabled:opacity-40">Next <i class="fa-solid fa-arrow-right ml-1"></i></button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+let sfx=true, ac=null, cur=0;
+const beep=(f=500,d=.07,t='sine')=>{if(!sfx)return;try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}};
+const toggleSfx=()=>{sfx=!sfx;document.getElementById('sfxBtn').textContent=sfx?'🔊 ON':'🔇 OFF';};
+
+const topics = [
+  { badge:'TOPIC 1 • OVERVIEW', color:'bg-sky-100 text-sky-800', title:'Wall Knockdown Analogy (Live Animation!)',
+    html:`<p class="text-slate-700 leading-relaxed">School ko dui ota classroom bich ko <strong>wall</strong> bhatkaye pachi euta thulo hall bancha! Live animation hera — <strong>button thichera wall break gara!</strong></p>
+    <canvas id="wallCanvas" width="560" height="165" class="w-full rounded-2xl border-2 border-sky-200 bg-slate-900"></canvas>
+    <div class="flex flex-wrap gap-2">
+      <button onclick="triggerWallBreak('col')" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white font-black text-xs cursor-pointer hover:bg-amber-600"><i class="fa-solid fa-hammer mr-1"></i> Knock Side Wall (colspan)</button>
+      <button onclick="triggerWallBreak('row')" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-black text-xs cursor-pointer hover:bg-indigo-700"><i class="fa-solid fa-hammer mr-1"></i> Knock Floor (rowspan)</button>
+      <button onclick="triggerWallBreak('reset')" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-800 font-black text-xs cursor-pointer">Rebuild Walls</button>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-3 text-sm">
+      <div class="p-4 rounded-2xl bg-sky-50 border-2 border-sky-200"><div class="font-black text-sky-900">↔️ colspan (Side Wall)</div><p class="text-xs text-slate-700 mt-1">Horizontal <strong>columns</strong> lai merge garcha (e.g. Tiffin Break banner across all periods!).</p></div>
+      <div class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-200"><div class="font-black text-indigo-900">↕️ rowspan (Floor/Ceiling)</div><p class="text-xs text-slate-700 mt-1">Vertical <strong>rows</strong> lai merge garcha (e.g. 2-period Science Lab block!).</p></div>
+    </div>` },
+  { badge:'TOPIC 2 • CORE TAGS', color:'bg-indigo-100 text-indigo-800', title:'Quick Recap: table, tr, th, td',
+    html:`<p class="text-slate-700">Advanced attributes siknu agadi yo 4 core tags ekchoti click garera hera:</p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <button onclick="tagInfo('<table> ... </table> → Pura table ko container box ho!')" class="p-3 rounded-xl bg-slate-100 border-2 border-slate-300 font-black text-xs cursor-pointer">&lt;table&gt;</button>
+      <button onclick="tagInfo('<tr> ... </tr> → Table Row! Naya horizontal line banaucha.')" class="p-3 rounded-xl bg-sky-100 border-2 border-sky-300 font-black text-xs cursor-pointer">&lt;tr&gt;</button>
+      <button onclick="tagInfo('<th> ... </th> → Table Header! Auto bold & centered huncha.')" class="p-3 rounded-xl bg-indigo-100 border-2 border-indigo-300 font-black text-xs cursor-pointer">&lt;th&gt;</button>
+      <button onclick="tagInfo('<td> ... </td> → Table Data cell! Normal value rakhne box.')" class="p-3 rounded-xl bg-emerald-100 border-2 border-emerald-300 font-black text-xs cursor-pointer">&lt;td&gt;</button>
+    </div>
+    <div id="tOut" class="p-3 rounded-xl bg-white border-2 border-slate-200 text-sm font-bold text-slate-800">Tag click garera role check gara!</div>` },
+  { badge:'TOPIC 3 • LIVE SLIDERS', color:'bg-emerald-100 text-emerald-800', title:'border, cellpadding & cellspacing Live Lab',
+    html:`<p class="text-slate-700">Sliders ghumau — <strong>padding</strong> (text ra wall bich ko cushion) ra <strong>spacing</strong> (cell-cell bich ko gap) live hera!</p>
+    <div class="grid sm:grid-cols-3 gap-3">
+      <label class="text-xs font-black">border: <span id="bV" class="text-sky-700">2</span>px<input id="bS" type="range" min="0" max="6" value="2" class="w-full accent-sky-600" oninput="updBox()"/></label>
+      <label class="text-xs font-black">cellpadding: <span id="pV" class="text-emerald-700">10</span>px<input id="pS" type="range" min="0" max="24" value="10" class="w-full accent-emerald-600" oninput="updBox()"/></label>
+      <label class="text-xs font-black">cellspacing: <span id="sV" class="text-amber-700">6</span>px<input id="sS" type="range" min="0" max="18" value="6" class="w-full accent-amber-600" oninput="updBox()"/></label>
+    </div>
+    <div id="boxPreview" class="overflow-x-auto"></div>
+    <div id="boxCode" class="code text-xs"></div>` },
+  { badge:'TOPIC 4 • COLSPAN LAB', color:'bg-violet-100 text-violet-800', title:'colspan Simulator: "Tiffin Break" Wall Knockdown',
+    html:`<p class="text-slate-700">Slider le <strong><code>colspan</code></strong> badhau — Tiffin Break le kasari horizontal columns khaancha hera!</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <label class="text-xs font-black">colspan = <span id="csVal" class="text-violet-700 text-base">5</span></label>
+      <input id="csSlider" type="range" min="1" max="5" value="5" class="flex-1 accent-violet-600" oninput="updColspan(this.value)"/>
+    </div>
+    <div id="csPreview" class="overflow-x-auto"></div>
+    <div id="csCode" class="code text-xs"></div>` },
+  { badge:'TOPIC 5 • CHECKPOINT 1', color:'bg-amber-100 text-amber-800', title:'❓ Checkpoint 1 (No Spoiler!)',
+    html:`<p class="font-bold text-slate-900">Timile 4 columns lai horizontally merge garera "LUNCH BREAK" banner banaunu cha. Kun attribute use garne?</p>
+    <div class="space-y-2 mt-3" id="q1">
+      <button class="opt-btn" onclick="ans('q1',this,false,'cellpadding le cell bhitra ko space matra badhaucha.')">A) cellpadding="4"</button>
+      <button class="opt-btn" onclick="ans('q1',this,false,'rowspan le vertically (tala-mathi) merge garcha, horizontal hoina.')">B) rowspan="4"</button>
+      <button class="opt-btn" onclick="ans('q1',this,true,'C) colspan=&quot;4&quot;! Horizontal columns merge garna colspan use huncha.')">C) colspan="4"</button>
+      <button class="opt-btn" onclick="ans('q1',this,false,'cellspacing le cell bich ko gap matra set garcha.')">D) cellspacing="4"</button>
+    </div><div id="q1-fb" class="mt-3 text-sm font-bold hidden"></div>` },
+  { badge:'TOPIC 6 • ROWSPAN LAB', color:'bg-indigo-100 text-indigo-800', title:'rowspan Simulator: Vertical Merge (Lab Period)',
+    html:`<p class="text-slate-700">Slider le <strong><code>rowspan</code></strong> change gara — "Computer Lab" kasari mathi-tala merge huncha hera!</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <label class="text-xs font-black">rowspan = <span id="rsVal" class="text-indigo-700 text-base">2</span></label>
+      <input id="rsSlider" type="range" min="1" max="3" value="2" class="flex-1 accent-indigo-600" oninput="updRowspan(this.value)"/>
+    </div>
+    <div id="rsPreview" class="overflow-x-auto"></div>
+    <div id="rsCode" class="code text-xs"></div>` },
+  { badge:'TOPIC 7 • BUG HUNTER', color:'bg-rose-100 text-rose-800', title:'Common Bug: Extra &lt;td&gt; Rakhda Table Bingrincha!',
+    html:`<p class="text-slate-700">Rule: <strong><code>colspan="2"</code></strong> lagaye pachi tyo row ma <strong>euta &lt;td&gt; kam</strong> lekhnu parcha! Toggle garera BUG hera:</p>
+    <button id="bugBtn" onclick="togBug()" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-black text-xs cursor-pointer">Mode: BUGGY (extra &lt;td&gt;)</button>
+    <div id="bugPreview" class="overflow-x-auto"></div>
+    <div id="bugNote" class="p-3 rounded-xl text-xs font-bold"></div>` },
+  { badge:'TOPIC 8 • CHECKPOINT 2', color:'bg-amber-100 text-amber-800', title:'❓ Checkpoint 2 (No Spoiler!)',
+    html:`<p class="font-bold text-slate-900">Cell border ra bhitra ko text bich ko <strong>cushion space</strong> badhauna kun attribute use huncha?</p>
+    <div class="space-y-2 mt-3" id="q2">
+      <button class="opt-btn" onclick="ans('q2',this,true,'A) cellpadding! Border ra content bich ko internal cushion space ho.')">A) cellpadding</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'cellspacing duita alag cell ko border bich ko gap ho.')">B) cellspacing</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'colspan column merge garna ho.')">C) colspan</button>
+      <button class="opt-btn" onclick="ans('q2',this,false,'border line ko motai matra ho.')">D) border</button>
+    </div><div id="q2-fb" class="mt-3 text-sm font-bold hidden"></div>` },
+  { badge:'TOPIC 9 • LAB ROUTINE', color:'bg-teal-100 text-teal-800', title:'Full Code: Class 9 Routine Table (Notepad Ready!)',
+    html:`<p class="text-sm text-slate-700">Yo code Notepad ma paste garera <code>routine.html</code> save gara ani Chrome ma khola:</p>
+    <div class="code text-xs">&lt;table border="1" cellpadding="8" cellspacing="4"&gt;
+  &lt;tr bgcolor="#0369a1"&gt;
+    &lt;th&gt;Day&lt;/th&gt;&lt;th&gt;P1&lt;/th&gt;&lt;th&gt;P2&lt;/th&gt;&lt;th&gt;P3&lt;/th&gt;&lt;th&gt;P4&lt;/th&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;Sunday&lt;/td&gt;&lt;td&gt;Math&lt;/td&gt;&lt;td&gt;Sci&lt;/td&gt;&lt;td&gt;Eng&lt;/td&gt;&lt;td&gt;CS&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr bgcolor="#fef3c7"&gt;
+    &lt;td colspan="5" align="center"&gt;&lt;b&gt;TIFFIN BREAK&lt;/b&gt;&lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;tr&gt;
+    &lt;td&gt;Monday&lt;/td&gt;&lt;td&gt;Nep&lt;/td&gt;&lt;td colspan="2"&gt;CS Lab&lt;/td&gt;&lt;td&gt;Opt&lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</div>` },
+  { badge:'TOPIC 10 • SUMMARY', color:'bg-emerald-100 text-emerald-800', title:'🏆 Master Cheat-Sheet (Exam Ready!)',
+    html:`<div class="grid sm:grid-cols-2 gap-2.5 text-sm">
+      <div class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200"><strong>cellpadding</strong> = Bhitra ko cushion space</div>
+      <div class="p-3 rounded-xl bg-amber-50 border-2 border-amber-200"><strong>cellspacing</strong> = Bahira cell-cell bich ko gap</div>
+      <div class="p-3 rounded-xl bg-violet-50 border-2 border-violet-200"><strong>colspan="N"</strong> = N columns horizontal merge</div>
+      <div class="p-3 rounded-xl bg-indigo-50 border-2 border-indigo-200"><strong>rowspan="N"</strong> = N rows vertical merge</div>
+    </div>` }
+];
+
+function renderSidebar(){
+  document.getElementById('sidebar').innerHTML = topics.map((t,i)=>`
+    <button onclick="go(${i})" class="nav-item w-full text-left px-3 py-2 rounded-xl text-xs font-bold ${i===cur?'active':'bg-slate-50 text-slate-700'}">
+      <span class="opacity-70">${i+1}.</span> ${t.title.replace(/^[^\w]+ /,'')}
+    </button>`).join('');
+}
+function go(i){
+  if(i<0||i>=topics.length)return; cur=i; beep(480,.04,'triangle');
+  const t=topics[i];
+  document.getElementById('prog').textContent=`${i+1}/${topics.length}`;
+  document.getElementById('stepTag').textContent=`Topic ${i+1} of ${topics.length}`;
+  document.getElementById('prevBtn').disabled=i===0;
+  document.getElementById('nextBtn').disabled=i===topics.length-1;
+  document.getElementById('topicContent').innerHTML=`<span class="pill ${t.color}">${t.badge}</span><h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-2 mb-3">${t.title}</h2><div class="space-y-3">${t.html}</div>`;
+  renderSidebar();
+  if(i===0) startWallAnim();
+  if(i===2) updBox();
+  if(i===3) updColspan(document.getElementById('csSlider').value);
+  if(i===5) updRowspan(document.getElementById('rsSlider').value);
+  if(i===6) renderBug();
+}
+
+// --- Live Wall Knockdown Canvas Animation ---
+let wallMode='reset', wallProg=0, wallRaf=false, sparks=[];
+function triggerWallBreak(mode){
+  wallMode=mode; wallProg=0;
+  beep(mode==='reset'?420:170, mode==='reset'?.06:.16, mode==='reset'?'sine':'sawtooth');
+  if(mode!=='reset'){
+    sparks=[];
+    const cx = mode==='col'?280:190, cy = mode==='col'?54:84;
+    for(let k=0;k<22;k++){
+      sparks.push({x:cx, y:cy, vx:(Math.random()-0.5)*7, vy:(Math.random()-0.7)*6, life:1, col:mode==='col'?'#FBBF24':'#818CF8'});
+    }
+  }
+}
+function startWallAnim(){ if(wallRaf) return; wallRaf=true; requestAnimationFrame(drawWall); }
+function drawWall(){
+  const c=document.getElementById('wallCanvas');
+  if(!c){ wallRaf=false; return; }
+  const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  if(wallMode!=='reset' && wallProg<1) wallProg=Math.min(1, wallProg+0.055);
+  // Outer grid frame
+  ctx.fillStyle='#1E293B'; ctx.fillRect(60,18,440,128);
+  ctx.strokeStyle='#38BDF8'; ctx.lineWidth=3; ctx.strokeRect(60,18,440,128);
+  // Inner room backgrounds
+  ctx.fillStyle = wallMode==='col' ? 'rgba(245,158,11,0.22)' : 'rgba(15,23,42,0.5)';
+  ctx.fillRect(60,18,440,64);
+  if(wallMode==='row'){ ctx.fillStyle='rgba(99,102,241,0.28)'; ctx.fillRect(60,18,220,128); }
+  // Vertical center wall (side wall -> breaks on colspan)
+  if(!(wallMode==='col')){
+    ctx.strokeStyle='#FBBF24'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(280,18); ctx.lineTo(280,82); ctx.stroke();
+  } else {
+    const gap = wallProg*32;
+    ctx.strokeStyle='rgba(251,191,36,'+(1-wallProg)+')'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(280,18); ctx.lineTo(280,Math.max(18,50-gap)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(280,Math.min(82,50+gap)); ctx.lineTo(280,82); ctx.stroke();
+  }
+  ctx.strokeStyle='#475569'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(280,82); ctx.lineTo(280,146); ctx.stroke();
+  // Horizontal floor (breaks left side on rowspan)
+  if(!(wallMode==='row')){
+    ctx.strokeStyle='#818CF8'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(60,82); ctx.lineTo(280,82); ctx.stroke();
+  } else {
+    const gap = wallProg*110;
+    ctx.strokeStyle='rgba(129,140,248,'+(1-wallProg)+')'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(60,82); ctx.lineTo(Math.max(60,170-gap),82); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(Math.min(280,170+gap),82); ctx.lineTo(280,82); ctx.stroke();
+  }
+  ctx.strokeStyle='#475569'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(280,82); ctx.lineTo(500,82); ctx.stroke();
+  // Labels
+  ctx.fillStyle='#F8FAFC'; ctx.font='bold 14px sans-serif'; ctx.textAlign='center';
+  if(wallMode==='col') ctx.fillText('MERGED: colspan="2" (TIFFIN BREAK)', 280, 55);
+  else { ctx.fillText('Cell 1', 170, 55); ctx.fillText('Cell 2', 390, 55); }
+  if(wallMode==='row') ctx.fillText('MERGED: rowspan="2"', 170, 86);
+  else { ctx.fillText('Cell 3', 170, 120); }
+  ctx.fillText('Cell 4', 390, 120);
+  // Sparks
+  sparks.forEach(s=>{ s.x+=s.vx; s.y+=s.vy; s.vy+=0.2; s.life-=0.035; if(s.life>0){ ctx.globalAlpha=s.life; ctx.fillStyle=s.col; ctx.fillRect(s.x,s.y,6,6); } });
+  ctx.globalAlpha=1;
+  sparks = sparks.filter(s=>s.life>0);
+  requestAnimationFrame(drawWall);
+}
+function tagInfo(msg){beep(560);document.getElementById('tOut').textContent=msg;}
+
+function updBox(){
+  const b=+document.getElementById('bS').value, p=+document.getElementById('pS').value, s=+document.getElementById('sS').value;
+  document.getElementById('bV').textContent=b; document.getElementById('pV').textContent=p; document.getElementById('sV').textContent=s;
+  const st=`border:${b}px solid #0F172A; padding:${p}px;`;
+  document.getElementById('boxPreview').innerHTML = `
+    <table class="demo-tbl" style="border-spacing:${s}px; border:${b}px solid #0F172A;">
+      <tr><th style="${st}">Roll</th><th style="${st}">Name</th><th style="${st}">Grade</th></tr>
+      <tr><td style="${st}">1</td><td style="${st}">Aayush</td><td style="${st}">9</td></tr>
+      <tr><td style="${st}">2</td><td style="${st}">Bipana</td><td style="${st}">9</td></tr>
+    </table>`;
+  document.getElementById('boxCode').textContent = `<table border="${b}" cellpadding="${p}" cellspacing="${s}"> ... </table>`;
+}
+
+function updColspan(v){
+  const n=+v; document.getElementById('csVal').textContent=n; beep(420+n*50,.04);
+  let rest=''; for(let i=n;i<5;i++) rest+=`<td class="border-2 border-slate-400 p-2 text-center bg-slate-100 text-xs">empty</td>`;
+  document.getElementById('csPreview').innerHTML = `
+    <table class="w-full border-collapse text-sm">
+      <tr class="bg-sky-700 text-white"><th class="border-2 border-slate-700 p-2">Day</th><th class="border-2 border-slate-700 p-2">P1</th><th class="border-2 border-slate-700 p-2">P2</th><th class="border-2 border-slate-700 p-2">P3</th><th class="border-2 border-slate-700 p-2">P4</th></tr>
+      <tr class="bg-white"><td class="border-2 border-slate-400 p-2 font-bold">Sun</td><td class="border-2 border-slate-400 p-2">Math</td><td class="border-2 border-slate-400 p-2">Sci</td><td class="border-2 border-slate-400 p-2">Eng</td><td class="border-2 border-slate-400 p-2">CS</td></tr>
+      <tr><td colspan="${n}" class="merge-pop border-2 border-amber-500 p-2.5 text-center font-black bg-amber-100 text-amber-900">🍱 TIFFIN BREAK (colspan="${n}")</td>${rest}</tr>
+    </table>`;
+  document.getElementById('csCode').textContent = `<tr>\n  <td colspan="${n}" align="center">TIFFIN BREAK</td>\n</tr>`;
+}
+
+function updRowspan(v){
+  const n=+v; document.getElementById('rsVal').textContent=n; beep(420+n*60,.04);
+  const rows = [['Sun','Math'],['Mon','Science'],['Tue','English']];
+  let html = `<table class="w-full border-collapse text-sm"><tr class="bg-indigo-700 text-white"><th class="border-2 border-slate-700 p-2">Day</th><th class="border-2 border-slate-700 p-2">Period 1</th><th class="border-2 border-slate-700 p-2">Period 2</th></tr>`;
+  rows.forEach((r,idx)=>{
+    html += `<tr class="bg-white"><td class="border-2 border-slate-400 p-2 font-bold">${r[0]}</td><td class="border-2 border-slate-400 p-2">${r[1]}</td>`;
+    if(idx===0) html += `<td rowspan="${n}" class="merge-pop border-2 border-indigo-500 p-2 text-center font-black bg-indigo-100 text-indigo-900">💻 CS Lab<br/>(rowspan="${n}")</td>`;
+    else if(idx>=n) html += `<td class="border-2 border-slate-400 p-2">Opt Math</td>`;
+    html += `</tr>`;
+  });
+  html += `</table>`;
+  document.getElementById('rsPreview').innerHTML = html;
+  document.getElementById('rsCode').textContent = `<td rowspan="${n}">CS Lab</td>  <!-- Tala ko ${n-1} row ma yo <td> NALEKHA! -->`;
+}
+
+let bugOn=true;
+function togBug(){bugOn=!bugOn;beep(bugOn?200:700);renderBug();}
+function renderBug(){
+  const btn=document.getElementById('bugBtn'), pv=document.getElementById('bugPreview'), nt=document.getElementById('bugNote');
+  if(!btn)return;
+  if(bugOn){
+    btn.textContent='Mode: BUGGY (extra <td>)'; btn.className='px-4 py-2 rounded-xl bg-rose-600 text-white font-black text-xs cursor-pointer';
+    pv.innerHTML=`<table class="w-full border-collapse text-sm"><tr class="bg-sky-700 text-white"><th class="border-2 border-slate-700 p-2">Day</th><th class="border-2 border-slate-700 p-2">P1</th><th class="border-2 border-slate-700 p-2">P2</th></tr><tr class="bg-white"><td class="border-2 border-slate-400 p-2">Sun</td><td colspan="2" class="border-2 border-amber-500 p-2 bg-amber-100 font-bold text-center">CS Lab (colspan="2")</td><td class="border-2 border-rose-600 p-2 bg-rose-100 font-black text-rose-800">EXTRA <td>! 💥</td></tr></table>`;
+    nt.className='p-3 rounded-xl text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300';
+    nt.textContent='❌ Total = 4 columns bhayo! Extra <td> bahira niskiyo!';
+  } else {
+    btn.textContent='Mode: FIXED (exact 3 cols)'; btn.className='px-4 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs cursor-pointer';
+    pv.innerHTML=`<table class="w-full border-collapse text-sm"><tr class="bg-sky-700 text-white"><th class="border-2 border-slate-700 p-2">Day</th><th class="border-2 border-slate-700 p-2">P1</th><th class="border-2 border-slate-700 p-2">P2</th></tr><tr class="bg-white"><td class="border-2 border-slate-400 p-2">Sun</td><td colspan="2" class="border-2 border-emerald-500 p-2 bg-emerald-100 font-bold text-center">CS Lab (colspan="2")</td></tr></table>`;
+    nt.className='p-3 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+    nt.textContent='✅ Perfect! 1 + 2 = 3 columns exact aligned!';
+  }
+}
+
+function ans(qid,btn,ok,msg){
+  document.querySelectorAll(`#${qid} .opt-btn`).forEach(b=>b.classList.remove('ok','no'));
+  btn.classList.add(ok?'ok':'no');
+  const fb=document.getElementById(qid+'-fb');
+  fb.className='mt-3 p-3 rounded-xl text-sm font-bold '+(ok?'bg-emerald-100 text-emerald-900':'bg-rose-100 text-rose-900');
+  fb.textContent=(ok?'✅ ':'❌ ')+msg;
+  beep(ok?720:180,.14,ok?'sine':'sawtooth');
+}
+go(0);
+</script>
+</body>
+</html>
